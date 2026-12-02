@@ -47,6 +47,13 @@ public class WaveManager : MonoBehaviour
             return;
         }
 
+        // Los extras sin EnemyHealth no se usan (en su lugar sale el principal), pero avisamos
+        foreach (WaveConfig.ExtraEnemy extra in config.extraEnemies)
+        {
+            if (extra != null && extra.prefab != null && extra.prefab.GetComponent<EnemyHealth>() == null)
+                Debug.LogWarning($"{name}: el enemigo extra {extra.prefab.name} no tiene EnemyHealth y no saldrá en las oleadas.");
+        }
+
         // Busca al jugador por su tag, igual que EnemyChase
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null) player = playerObj.transform;
@@ -134,8 +141,17 @@ public class WaveManager : MonoBehaviour
         if (!TryPickSpawnPosition(candidates, SnapToNavMesh, playerPos, minDistanceToPlayer, rng, out Vector3 spawnPos))
             return false;
 
-        GameObject enemyObj = Instantiate(config.enemyPrefab, spawnPos, Quaternion.identity);
-        enemyObj.name = $"Enemy_W{currentWave}_{queue.Total - queue.Remaining + 1}";
+        // Elige el tipo de enemigo: el principal o uno de los extras (por ejemplo, el volador)
+        GameObject prefab = config.enemyPrefab;
+        WaveConfig.ExtraEnemy extra = config.PickEnemy(currentWave, rng);
+        if (extra != null && extra.prefab.GetComponent<EnemyHealth>() != null)
+        {
+            prefab = extra.prefab;
+            spawnPos += Vector3.up * extra.spawnHeight; // Los voladores aparecen ya en el aire
+        }
+
+        GameObject enemyObj = Instantiate(prefab, spawnPos, Quaternion.identity);
+        enemyObj.name = $"{prefab.name}_W{currentWave}_{queue.Total - queue.Remaining + 1}";
 
         EnemyHealth health = enemyObj.GetComponent<EnemyHealth>();
         queue.RegisterSpawn();

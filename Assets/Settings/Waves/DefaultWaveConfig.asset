@@ -13,6 +13,15 @@ MonoBehaviour:
   m_Name: DefaultWaveConfig
   m_EditorClassIdentifier: Assembly-CSharp::WaveConfig
   enemyPrefab: {fileID: 5100000000000000001, guid: 19262b0497bb4149b59ae91f55245d9b, type: 3}
+  extraEnemies:
+  - prefab: {fileID: 5100000000000000001, guid: a29832ba712847058acd8010f862463d, type: 3}
+    weight: 0.5
+    fromWave: 1
+    spawnHeight: 3
+  - prefab: {fileID: 5100000000000000001, guid: 829950f0104a4b36a645c41ccfb6db16, type: 3}
+    weight: 0.4
+    fromWave: 1
+    spawnHeight: 0
   firstWaveEnemies: 10
   enemiesPerWave: 5
   maxTotalEnemies: 0
