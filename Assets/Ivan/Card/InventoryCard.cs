@@ -62,7 +62,10 @@ public class InventoryCard : MonoBehaviour
     // Cambia al arma de esa posición, solo si hay una carta ahí
     public void ElegirArma(int posicion)
     {
-        if (posicion >= 0 && posicion < cardDeck.Count) armaElegida = posicion;
+        if (posicion < 0 || posicion >= cardDeck.Count || posicion == armaElegida) return;
+
+        armaElegida = posicion;
+        AudioManager.Play(AudioManager.Sounds.weaponSwitch);
     }
 
     void SyncDeck()
@@ -138,6 +141,7 @@ public class InventoryCard : MonoBehaviour
                 if (currCard.currAmmo <= 0)
                 {
                     cardDeck.RemoveAt(armaElegida);
+                    AudioManager.Play(AudioManager.Sounds.cardDepleted);
 
                     if (armaElegida < cardW.Count)
                     {

@@ -34,5 +34,6 @@ public class Monedero : MonoBehaviour
 
         Monedas += cantidad;
         AlCambiarMonedas?.Invoke(Monedas);
+        AudioManager.Play(AudioManager.Sounds.coinsGained);
     }
 }

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df30dfdf5f28a9b4fad95223d6bf7f75, type: 3}
+  m_Name: SFX_EnemyHurt
+  m_EditorClassIdentifier: Assembly-CSharp::SoundData
+  clips:
+  - {fileID: 8300000, guid: 5bba303a8b7c40ebacc0e38a75330de4, type: 3}
+  - {fileID: 8300000, guid: 96ad6dba273c4337a600c2154cdf0ffd, type: 3}
+  - {fileID: 8300000, guid: 10579e4c6b1a483584cf7d95c2b7806d, type: 3}
+  category: 2
+  outputOverride: {fileID: 0}
+  volume: 0.7
+  pitchRange: {x: 0.9, y: 1.1}
+  spatial: 1
+  minDistance: 2
+  maxDistance: 30
+  maxSimultaneous: 4
+  minInterval: 0.05
