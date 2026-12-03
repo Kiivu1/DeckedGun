@@ -14,8 +14,15 @@ public class PlayerMovement : MonoBehaviour
     public InputAction sprintAction;
     public InputAction jumpAction;
 
+    [Header("Sounds")]
+    public float stepDistance = 2.2f;           // Metres walked between footsteps (sprinting makes them faster)
+    public float minAirTimeForLanding = 0.25f;  // Shorter falls (small bumps, slopes) do not play the landing sound
+
     private CharacterController controller;
     private float verticalVelocity;
+    private float stepProgress;
+    private float airTime;
+    private bool wasGrounded = true;
 
     void Awake()
     {
@@ -56,6 +63,7 @@ public class PlayerMovement : MonoBehaviour
         if (controller.isGrounded && jumpAction.WasPressedThisFrame())
         {
             verticalVelocity = Mathf.Sqrt(jumpForce * -2f * gravity);
+            AudioManager.Play(AudioManager.Sounds.playerJump);
         }
 
         verticalVelocity += gravity * Time.deltaTime;
@@ -63,5 +71,46 @@ public class PlayerMovement : MonoBehaviour
 
         controller.Move(move * Time.deltaTime);
 
+        UpdateMovementSounds();
+    }
+
+    // Footsteps while walking on the ground and a sound when landing after a jump or fall
+    void UpdateMovementSounds()
+    {
+        bool grounded = controller.isGrounded;
+
+        if (!grounded)
+        {
+            airTime += Time.deltaTime;
+            wasGrounded = false;
+            return;
+        }
+
+        if (!wasGrounded && airTime >= minAirTimeForLanding)
+        {
+            AudioManager.Play(AudioManager.Sounds.playerLand);
+            stepProgress = 0f;
+        }
+        airTime = 0f;
+        wasGrounded = true;
+
+        // Real horizontal speed (0 when walking into a wall)
+        Vector3 horizontalVelocity = controller.velocity;
+        horizontalVelocity.y = 0f;
+        float speed = horizontalVelocity.magnitude;
+
+        if (speed < 0.1f)
+        {
+            // When standing still, the first step comes soon after starting to move
+            stepProgress = stepDistance * 0.6f;
+            return;
+        }
+
+        stepProgress += speed * Time.deltaTime;
+        if (stepProgress >= stepDistance)
+        {
+            stepProgress = 0f;
+            AudioManager.Play(AudioManager.Sounds.playerFootstep);
+        }
     }
 }

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -10,15 +11,16 @@ public class InventoryCard : MonoBehaviour
     private List<CardInst> cardDeck = new List<CardInst>();    // Copied runtime cards with their own current Ammo
 
     public CardWeapon cardBase; // Fallback weapon when deck is empty
+    private CardInst cardBaseInst; // El arma base también tiene su propio cargador
 
 
     [Header("Reload")]
-    [SerializeField] private float maxReloadTimer;
-    [SerializeField] private float currReloadTimer;
+    [SerializeField] private float maxReloadTimer;   // Duración de la recarga en curso (el tiempoRecarga del arma)
+    [SerializeField] private float currReloadTimer;  // Segundos que le quedan a la recarga en curso
 
 
     [Header("Debug")]
-    public TMP_Text txt; 
+    public TMP_Text txt;
     public CardWeapon debugCard;
 
 
@@ -27,20 +29,79 @@ public class InventoryCard : MonoBehaviour
     // Posición del mazo del arma que se está usando (0 = primera casilla). Se cambia con las teclas 1-9
     private int armaElegida = 0;
 
+    // Arma que se está recargando ahora mismo (null si no se está recargando)
+    private CardInst cartaRecargando;
+
+    // Balas de reserva de cada tipo de munición. Las comparten todas las armas de ese tipo
+    private readonly Dictionary<TipoMunicion, int> municion = new Dictionary<TipoMunicion, int>();
+
     // Cartas del mazo (solo lectura). La usa la barra de inventario para dibujarlas
     public IReadOnlyList<CardInst> Mazo => cardDeck;
     public int ArmaElegida => armaElegida;
+    public CardInst CardBaseInst => cardBaseInst;
+
+    // Recarga: para que la barra pueda mostrarla
+    public bool Recargando => cartaRecargando != null;
+    public float ProgresoRecarga => Recargando && maxReloadTimer > 0f ? 1f - currReloadTimer / maxReloadTimer : 0f;
 
     void Start()
     {
         SyncDeck();
+        if (cardBase != null) cardBaseInst = new CardInst(cardBase);
     }
 
-    // Se activan aquí (y no en Start) para que vuelvan a funcionar cuando el componente se reactiva (por ejemplo, al cerrar la tienda)
+    // ---------- Munición de reserva ----------
+
+    // Balas de reserva que hay de ese tipo
+    public int GetMunicion(TipoMunicion tipo)
+    {
+        return municion.TryGetValue(tipo, out int balas) ? balas : 0;
+    }
+
+    public void AnadirMunicion(TipoMunicion tipo, int balas)
+    {
+        if (balas <= 0) return;
+        municion[tipo] = GetMunicion(tipo) + balas;
+    }
+
+    // Al conseguir un arma se guardan en el inventario balas para 3 recargas completas de su tipo
+    void AnadirMunicionDeArma(CardWeapon arma)
+    {
+        if (arma == null || arma.municionInfinita) return;
+        AnadirMunicion(arma.tipoMunicion, arma.tamanoCargador * CardInst.RecargasIniciales);
+    }
+
+    // Se puede recargar si al cargador le falta alguna bala y hay balas de su tipo (o son infinitas)
+    public bool PuedeRecargar(CardInst carta)
+    {
+        if (carta == null || carta.weapon == null || carta.CargadorLleno) return false;
+        return carta.weapon.municionInfinita || GetMunicion(carta.weapon.tipoMunicion) > 0;
+    }
+
+    // Llena el cargador con las balas que falten (como mucho maxBalas), sacándolas de la reserva de su tipo.
+    // Si no hay suficientes, mete las que queden
+    void LlenarCargador(CardInst carta, int maxBalas = int.MaxValue)
+    {
+        int faltan = Mathf.Min(carta.BalasQueFaltan, maxBalas);
+        if (faltan <= 0) return;
+
+        if (carta.weapon.municionInfinita)
+        {
+            carta.currAmmo += faltan;
+            return;
+        }
+
+        TipoMunicion tipo = carta.weapon.tipoMunicion;
+        int balas = Mathf.Min(faltan, GetMunicion(tipo));
+        carta.currAmmo += balas;
+        municion[tipo] = GetMunicion(tipo) - balas;
+    }
 
     void Update()
     {
         ElegirArmaConTeclas();
+        RecargarConTecla();
+        ActualizarRecarga();
         UpdateUI();
     }
 
@@ -62,7 +123,78 @@ public class InventoryCard : MonoBehaviour
     // Cambia al arma de esa posición, solo si hay una carta ahí
     public void ElegirArma(int posicion)
     {
-        if (posicion >= 0 && posicion < cardDeck.Count) armaElegida = posicion;
+        if (posicion < 0 || posicion >= cardDeck.Count || posicion == armaElegida) return;
+
+        armaElegida = posicion;
+        CancelarRecarga(); // Al cambiar de arma se pierde la recarga que estuviera en curso
+        AudioManager.Play(AudioManager.Sounds.weaponSwitch);
+    }
+
+    // ---------- Recarga ----------
+
+    // La tecla R recarga el arma actual
+    void RecargarConTecla()
+    {
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            Recargar();
+        }
+    }
+
+    // Empieza a recargar el arma actual. No hace nada si ya está llena, si no quedan balas en la reserva
+    // o si ya se está recargando
+    public void Recargar()
+    {
+        CardInst actual = GetCurrentCard();
+        if (Recargando || !PuedeRecargar(actual)) return;
+
+        cartaRecargando = actual;
+        maxReloadTimer = actual.weapon.tiempoRecarga;
+        currReloadTimer = maxReloadTimer;
+    }
+
+    // Cuenta el tiempo de la recarga y, al acabar, llena el cargador.
+    // Las armas que recargan de 1 en 1 (la escopeta) meten una bala cada tiempoRecarga segundos
+    // y siguen hasta llenarse o quedarse sin reserva
+    void ActualizarRecarga()
+    {
+        if (!Recargando) return;
+
+        currReloadTimer -= Time.deltaTime;
+        if (currReloadTimer > 0f) return;
+
+        if (cartaRecargando.weapon.recargaUnoAUno)
+        {
+            LlenarCargador(cartaRecargando, 1);
+
+            if (PuedeRecargar(cartaRecargando))
+            {
+                currReloadTimer = maxReloadTimer; // Siguiente bala
+                return;
+            }
+        }
+        else
+        {
+            LlenarCargador(cartaRecargando);
+        }
+
+        CancelarRecarga();
+    }
+
+    void CancelarRecarga()
+    {
+        cartaRecargando = null;
+        currReloadTimer = 0f;
+    }
+
+    // WeaponController pregunta si se puede disparar: hace falta tener balas y no estar recargando.
+    // Las armas que recargan de 1 en 1 sí pueden disparar a mitad de recarga si ya tienen alguna bala
+    // (el disparo corta la recarga, como en una escopeta de verdad)
+    public bool PuedeDisparar()
+    {
+        CardInst actual = GetCurrentCard();
+        if (actual == null || actual.CargadorVacio) return false;
+        return !Recargando || actual.weapon.recargaUnoAUno;
     }
 
     void SyncDeck()
@@ -73,8 +205,16 @@ public class InventoryCard : MonoBehaviour
             if (weapon != null)
             {
                 cardDeck.Add(new CardInst(weapon));
+                AnadirMunicionDeArma(weapon);
             }
         }
+    }
+
+    // Texto de la reserva de un arma: las balas de su tipo, o ∞ si son infinitas
+    public string TextoReserva(CardInst carta)
+    {
+        if (carta == null || carta.weapon == null) return "";
+        return carta.weapon.municionInfinita ? "∞" : GetMunicion(carta.weapon.tipoMunicion).ToString();
     }
 
     void UpdateUI()
@@ -90,13 +230,13 @@ public class InventoryCard : MonoBehaviour
                 if (card != null && card.weapon != null)
                 {
                     // FIXED: Use '+=' so it appends all cards instead of overwriting
-                    txt.text += $"{card.weapon.cardName}\nAmmo: {card.currAmmo}\n\n";
+                    txt.text += $"{card.weapon.cardName}\nAmmo: {card.currAmmo}/{TextoReserva(card)}\n\n";
                 }
-            }    
+            }
         }
-        else if (cardBase != null)
+        else if (cardBaseInst != null)
         {
-            txt.text = $"{cardBase.cardName}\nAmmo: Infinite";
+            txt.text = $"{cardBase.cardName}\nAmmo: {cardBaseInst.currAmmo}/{TextoReserva(cardBaseInst)}";
         }
         else
         {
@@ -104,53 +244,46 @@ public class InventoryCard : MonoBehaviour
         }
     }
 
- // WeaponController consulta qué arma debe disparar.
-    public CardWeapon GetCurrentWeapon()
+    // Carta del arma actual: la elegida del mazo, o el arma base si el mazo está vacío
+    public CardInst GetCurrentCard()
     {
         if (cardDeck.Count == 0)
         {
-            return cardBase;
+            return cardBaseInst;
         }
 
         armaElegida = Mathf.Clamp(
             armaElegida, 0, cardDeck.Count - 1
         );
 
-        return cardDeck[armaElegida]?.weapon;
+        return cardDeck[armaElegida];
+    }
+
+ // WeaponController consulta qué arma debe disparar.
+    public CardWeapon GetCurrentWeapon()
+    {
+        CardInst actual = GetCurrentCard();
+        return actual != null ? actual.weapon : cardBase;
     }
 
     // WeaponController llama aquí después de crear la bala.
+    // El arma ya no desaparece al vaciarse: se queda con el cargador vacío y se recarga sola
+    // (si le quedan balas en la reserva)
     public void ConsumeAmmo()
     {
-        // Sin cartas se usa el arma base, con munición infinita.
-        if (cardDeck.Count > 0)
+        CardInst actual = GetCurrentCard();
+        if (actual == null || actual.weapon == null) return;
+
+        // Disparar a mitad de una recarga de 1 en 1 la corta
+        if (Recargando) CancelarRecarga();
+
+        actual.currAmmo = Mathf.Max(0, actual.currAmmo - 1);
+
+        if (actual.CargadorVacio)
         {
-            armaElegida = Mathf.Clamp(
-                armaElegida, 0, cardDeck.Count - 1
-            );
-
-            CardInst currCard = cardDeck[armaElegida];
-
-            if (currCard != null && currCard.weapon != null)
-            {
-                currCard.currAmmo--;
-
-                if (currCard.currAmmo <= 0)
-                {
-                    cardDeck.RemoveAt(armaElegida);
-
-                    if (armaElegida < cardW.Count)
-                    {
-                        cardW.RemoveAt(armaElegida);
-                    }
-
-                    // Si era la última casilla, selecciona la anterior.
-                    if (armaElegida >= cardDeck.Count)
-                    {
-                        armaElegida = Mathf.Max(0, cardDeck.Count - 1);
-                    }
-                }
-            }
+            // El arma ya no desaparece: suena el aviso de cargador vacío y se recarga sola
+            AudioManager.Play(AudioManager.Sounds.cardDepleted);
+            Recargar();
         }
     }
 
@@ -161,6 +294,7 @@ public class InventoryCard : MonoBehaviour
 
         cardW.Add(carta);
         cardDeck.Add(new CardInst(carta));
+        AnadirMunicionDeArma(carta);
     }
 
     public void AddCardDebug()

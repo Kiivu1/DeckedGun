@@ -15,6 +15,7 @@ public class BarraInventario : MonoBehaviour
     public float tamanoCasilla = 90f;
     public float separacion = 8f;
     public float distanciaAbajo = 30f; // Distancia desde el borde de abajo de la pantalla
+    public float distanciaBajoMira = 40f; // Distancia de la barrita de recarga por debajo de la mira
 
     [Header("Colores")]
     public Color colorCasilla = new Color(0f, 0f, 0f, 0.55f);
@@ -23,6 +24,8 @@ public class BarraInventario : MonoBehaviour
 
     private InventoryCard inventario;
     private TMP_Text textoArmaActual;
+    private GameObject barraRecarga;      // Fondo de la barrita de recarga
+    private RectTransform rellenoRecarga; // Parte de color que se va llenando
     private readonly List<Casilla> casillas = new List<Casilla>();
 
     // Lo que tiene cada casilla de la barra
@@ -61,24 +64,30 @@ public class BarraInventario : MonoBehaviour
             CardWeapon arma = null;
             string municion = "";
 
-            if (i < mazo.Count && mazo[i] != null && mazo[i].weapon != null)
+            // La casilla muestra el arma del mazo, o el arma base en la primera si no hay cartas
+            CardInst carta = null;
+            if (i < mazo.Count) carta = mazo[i];
+            else if (i == 0 && mazo.Count == 0) carta = inventario.CardBaseInst;
+
+            if (carta != null && carta.weapon != null)
             {
-                arma = mazo[i].weapon;
-                municion = mazo[i].currAmmo.ToString();
-            }
-            else if (i == 0 && mazo.Count == 0 && inventario.cardBase != null)
-            {
-                // Sin cartas se dispara con el arma base, que tiene munición infinita
-                arma = inventario.cardBase;
-                municion = "∞";
+                arma = carta.weapon;
+                municion = $"{carta.currAmmo}/{inventario.TextoReserva(carta)}"; // Balas en el cargador / balas de reserva de su tipo
             }
 
             PintarCasilla(c, arma, municion, i == elegida && arma != null);
         }
 
-        // Nombre del arma actual (la elegida del mazo, o la base si no quedan cartas)
-        CardWeapon actual = mazo.Count > 0 ? mazo[elegida].weapon : inventario.cardBase;
+        // Nombre del arma actual
+        CardWeapon actual = inventario.GetCurrentWeapon();
         textoArmaActual.text = actual != null ? actual.cardName : "";
+
+        // Barrita de recarga: solo se ve mientras se recarga y se va llenando de izquierda a derecha
+        barraRecarga.SetActive(inventario.Recargando);
+        if (inventario.Recargando)
+        {
+            rellenoRecarga.anchorMax = new Vector2(Mathf.Clamp01(inventario.ProgresoRecarga), 1f);
+        }
     }
 
     void PintarCasilla(Casilla c, CardWeapon arma, string municion, bool seleccionada)
@@ -142,6 +151,25 @@ public class BarraInventario : MonoBehaviour
         rtNombre.anchoredPosition = new Vector2(0, distanciaAbajo + tamanoCasilla + 12);
         rtNombre.sizeDelta = new Vector2(600, 36);
         textoArmaActual.fontStyle = FontStyles.Bold;
+
+        // Barrita de recarga, justo debajo de la mira (centro de la pantalla) para verla mientras apuntas
+        barraRecarga = new GameObject("BarraRecarga", typeof(RectTransform), typeof(Image));
+        barraRecarga.transform.SetParent(canvasGO.transform, false);
+        barraRecarga.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        RectTransform rtRecarga = barraRecarga.GetComponent<RectTransform>();
+        rtRecarga.anchorMin = rtRecarga.anchorMax = rtRecarga.pivot = new Vector2(0.5f, 0.5f);
+        rtRecarga.anchoredPosition = new Vector2(0, -distanciaBajoMira);
+        rtRecarga.sizeDelta = new Vector2(120, 8);
+
+        GameObject relleno = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
+        relleno.transform.SetParent(barraRecarga.transform, false);
+        relleno.GetComponent<Image>().color = colorSeleccion;
+        rellenoRecarga = relleno.GetComponent<RectTransform>();
+        rellenoRecarga.anchorMin = Vector2.zero;
+        rellenoRecarga.anchorMax = new Vector2(0f, 1f); // El ancho se cambia con anchorMax.x (0 = vacía, 1 = llena)
+        rellenoRecarga.offsetMin = rellenoRecarga.offsetMax = Vector2.zero;
+
+        barraRecarga.SetActive(false);
     }
 
     Casilla CrearCasilla(Transform padre, int numero)

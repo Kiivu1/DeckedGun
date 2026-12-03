@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Configuración de las oleadas. Se crea con: clic derecho ▸ Create ▸ DeckedGun ▸ Wave Config.
@@ -5,8 +7,19 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WaveConfig", menuName = "DeckedGun/Wave Config")]
 public class WaveConfig : ScriptableObject
 {
-    [Header("Enemigo")]
-    public GameObject enemyPrefab;                  // Debe tener EnemyHealth
+    // Otro tipo de enemigo que se mezcla con el principal en las oleadas
+    [Serializable]
+    public class ExtraEnemy
+    {
+        public GameObject prefab;                   // Debe tener EnemyHealth
+        [Min(0f)] public float weight = 0.5f;       // Probabilidad relativa al enemigo principal (que vale 1). 0.5 = la mitad de a menudo
+        [Min(1)] public int fromWave = 1;           // Oleada a partir de la que empieza a salir
+        [Min(0f)] public float spawnHeight = 0f;    // Altura sobre el suelo a la que aparece (para los voladores)
+    }
+
+    [Header("Enemigos")]
+    public GameObject enemyPrefab;                  // Enemigo principal. Debe tener EnemyHealth
+    public List<ExtraEnemy> extraEnemies = new List<ExtraEnemy>(); // Otros tipos que se mezclan con el principal
 
     [Header("Total de enemigos (lo único que crece)")]
     [Min(0)] public int firstWaveEnemies = 5;      // Total de la oleada 1
@@ -25,6 +38,37 @@ public class WaveConfig : ScriptableObject
     public int GetTotalEnemies(int waveNumber)
     {
         return ComputeTotalEnemies(firstWaveEnemies, enemiesPerWave, maxTotalEnemies, waveNumber);
+    }
+
+    // Elige qué enemigo sale ahora en la oleada waveNumber. El principal pesa 1 y cada extra su weight,
+    // así que con un extra de weight 0.5 sale 1 volador de cada 3 enemigos, más o menos.
+    // Devuelve null si toca el enemigo principal, o el ExtraEnemy elegido.
+    public ExtraEnemy PickEnemy(int waveNumber, System.Random random)
+    {
+        float total = 1f;
+        foreach (ExtraEnemy extra in extraEnemies)
+        {
+            if (IsAvailable(extra, waveNumber)) total += extra.weight;
+        }
+
+        // Número al azar entre 0 y total: si cae en el primer tramo (0-1) es el principal
+        float roll = (float)random.NextDouble() * total;
+        if (roll < 1f) return null;
+
+        roll -= 1f;
+        foreach (ExtraEnemy extra in extraEnemies)
+        {
+            if (!IsAvailable(extra, waveNumber)) continue;
+            if (roll < extra.weight) return extra;
+            roll -= extra.weight;
+        }
+
+        return null; // Por redondeos, en el peor caso sale el principal
+    }
+
+    static bool IsAvailable(ExtraEnemy extra, int waveNumber)
+    {
+        return extra != null && extra.prefab != null && extra.weight > 0f && waveNumber >= extra.fromWave;
     }
 
     // La fórmula, separada para poder probarla sin crear el asset
