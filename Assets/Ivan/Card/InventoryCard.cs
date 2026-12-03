@@ -127,6 +127,7 @@ public class InventoryCard : MonoBehaviour
 
         armaElegida = posicion;
         CancelarRecarga(); // Al cambiar de arma se pierde la recarga que estuviera en curso
+        AudioManager.Play(AudioManager.Sounds.weaponSwitch);
     }
 
     // ---------- Recarga ----------
@@ -278,7 +279,12 @@ public class InventoryCard : MonoBehaviour
 
         actual.currAmmo = Mathf.Max(0, actual.currAmmo - 1);
 
-        if (actual.CargadorVacio) Recargar();
+        if (actual.CargadorVacio)
+        {
+            // El arma ya no desaparece: suena el aviso de cargador vacío y se recarga sola
+            AudioManager.Play(AudioManager.Sounds.cardDepleted);
+            Recargar();
+        }
     }
 
     // Añade una carta al mazo con la munición llena. La usa la tienda

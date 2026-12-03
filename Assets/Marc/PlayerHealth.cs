@@ -58,6 +58,7 @@ public class PlayerHealth : MonoBehaviour
         }
 
         if (vidaActual <= 0f) Morir();
+        else AudioManager.Play(AudioManager.Sounds.playerHurt);
     }
 
     // Cura al jugador. La invencibilidad no bloquea las curaciones
@@ -65,8 +66,12 @@ public class PlayerHealth : MonoBehaviour
     {
         if (muerto) return;
 
+        float vidaAntes = vidaActual;
         vidaActual += cantidad;
         ActualizarVida();
+
+        // Solo suena si de verdad ha curado (con la vida llena, la plataforma verde no hace nada)
+        if (vidaActual > vidaAntes) AudioManager.Play(AudioManager.Sounds.playerHeal);
     }
 
     // Este método es exclusivo para detectar choques en Character Controllers
@@ -99,6 +104,9 @@ public class PlayerHealth : MonoBehaviour
         muerto = true;
         Debug.Log("Player died");
         OnPlayerDeath?.Invoke();
+
+        // El AudioManager sobrevive a la recarga de escena, así que el sonido no se corta
+        AudioManager.Play(AudioManager.Sounds.playerDeath);
 
         // De momento se reinicia la escena. Más adelante, pantalla de Game Over
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

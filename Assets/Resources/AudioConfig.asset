@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24faf6b9f2cbc3847a389a79bfa63743, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: Assembly-CSharp::AudioConfig
+  mixer: {fileID: 24100000, guid: 234bfb69ea5cc2c40bf0c02ae64962b2, type: 2}
+  poolSize: 24
+  combatMusic: {fileID: 8300000, guid: aaeb5aff173246989388eee72b62ecd2, type: 3}
+  restMusic: {fileID: 8300000, guid: 247c811cfd9149a0b0dc3287dd271998, type: 3}
+  menuMusic: {fileID: 8300000, guid: 4ea534440b264f33ae9933118f1f3680, type: 3}
+  musicVolume: 0.6
+  musicFadeTime: 1.5
+  sounds:
+    pistolShot: {fileID: 11400000, guid: a9d024d639010094684d885313ad6050, type: 2}
+    shotgunShot: {fileID: 11400000, guid: 20ef2f8a19919fe43845a52f8c048a42, type: 2}
+    weaponSwitch: {fileID: 11400000, guid: 42b5ecc599b3bde4d952f21cc13901a9, type: 2}
+    cardDepleted: {fileID: 11400000, guid: c36dca4a76a02894bb973436f8aaadd3, type: 2}
+    enemyHurt: {fileID: 11400000, guid: 71fc5c2c842c25f4688db9cb88650692, type: 2}
+    enemyDeath: {fileID: 11400000, guid: d33465aa421697a40906b01ab2b98cda, type: 2}
+    enemyAttack: {fileID: 11400000, guid: e64a8f11dbae01942a9ae79782c5d60c, type: 2}
+    playerHurt: {fileID: 11400000, guid: 187b6d3aee99d75439b47bcafb662f06, type: 2}
+    playerDeath: {fileID: 11400000, guid: 2384ac5106fd1c14a9417c2ab093571c, type: 2}
+    playerHeal: {fileID: 11400000, guid: 15480887a97e2804892840cde58db03b, type: 2}
+    playerJump: {fileID: 11400000, guid: 16a09ba84b38c7e46a569fe85696f82b, type: 2}
+    playerLand: {fileID: 11400000, guid: 34fb6ce6fbf39a9479aed9d7cc27f1ea, type: 2}
+    playerFootstep: {fileID: 11400000, guid: 8936c8588228ff4478750e15eb62fd74, type: 2}
+    waveStart: {fileID: 11400000, guid: 7f75e97b7a225794ea2d766874e9e8b4, type: 2}
+    waveComplete: {fileID: 11400000, guid: d96290ab79774474a97c3ceede1310ef, type: 2}
+    shopOpen: {fileID: 11400000, guid: 6ff3bf15c82c38747bfa0d18e89549d5, type: 2}
+    shopClose: {fileID: 11400000, guid: 46880eb316dbfa842928b9658a686f67, type: 2}
+    purchaseSuccess: {fileID: 11400000, guid: d8e708438216fd847a2f30dc055fb8a6, type: 2}
+    purchaseFail: {fileID: 11400000, guid: 17b60ca57b8dc224d864e06a7607e45e, type: 2}
+    coinsGained: {fileID: 11400000, guid: 92b6a1b9fc13ca24eb9343e53af9c1e5, type: 2}
+    buttonHover: {fileID: 11400000, guid: 1991c5cf205a89840b80d5e039367fef, type: 2}
+    buttonClick: {fileID: 11400000, guid: b41220143f5d56449895121e97977013, type: 2}

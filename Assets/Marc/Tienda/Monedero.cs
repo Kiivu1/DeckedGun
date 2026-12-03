@@ -41,6 +41,7 @@ public class Monedero : MonoBehaviour
 
         Monedas += cantidad;
         AlCambiarMonedas?.Invoke(Monedas);
+        AudioManager.Play(AudioManager.Sounds.coinsGained);
     }
 
     // Suma puntos (al matar enemigos). Por cada puntosPorPago puntos se cobran monedasPorPago monedas

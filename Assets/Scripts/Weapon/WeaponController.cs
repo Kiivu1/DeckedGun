@@ -162,7 +162,12 @@ public class WeaponController : MonoBehaviour
                 bulletObject.GetComponent<BulletParent>().Damage = damagePerBullet;
         }
 
-        
+        // One sound per shot, not per projectile (the shotgun fires several).
+        // The card can have its own sound; otherwise the default for its weapon type is used.
+        AudioManager.Play(weapon.shootSound != null
+            ? weapon.shootSound
+            : AudioManager.Sounds.GetShot(weapon.weaponType));
+
         //consume one ammo per shot
         inventory.ConsumeAmmo();
 

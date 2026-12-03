@@ -49,4 +49,8 @@ public class CardWeapon : CardItem
     [Header("Rapid Fire Spread")]
     [Range(0f, 15f)]
     public float spreadAngle = 0f;
+
+    [Header("Sound")]
+    // Optional. If empty, the default shot for its weapon type is used (Resources/AudioConfig)
+    public SoundData shootSound;
 }

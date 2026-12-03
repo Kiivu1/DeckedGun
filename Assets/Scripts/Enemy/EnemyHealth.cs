@@ -7,6 +7,10 @@ public class EnemyHealth : MonoBehaviour
     [Header("Health")]
     [SerializeField] private float maxHealth = 30f;
 
+    [Header("Sonidos (opcional: si están vacíos se usan los del AudioConfig)")]
+    [SerializeField] private SoundData hurtSound;
+    [SerializeField] private SoundData deathSound;
+
     private float currentHealth;
     private bool isDead; // Evita morir dos veces si llegan varias balas en el mismo frame
 
@@ -29,11 +33,14 @@ public class EnemyHealth : MonoBehaviour
         Debug.Log($"{name} took {amount} damage ({currentHealth}/{maxHealth})");
 
         if (currentHealth <= 0f) Die();
+        else AudioManager.PlayAt(hurtSound != null ? hurtSound : AudioManager.Sounds.enemyHurt, transform.position);
     }
 
     void Die()
     {
         isDead = true;
+        // Suena desde el AudioManager, así no se corta al destruir el enemigo
+        AudioManager.PlayAt(deathSound != null ? deathSound : AudioManager.Sounds.enemyDeath, transform.position);
         OnDeath?.Invoke(this);
         Destroy(gameObject);
     }

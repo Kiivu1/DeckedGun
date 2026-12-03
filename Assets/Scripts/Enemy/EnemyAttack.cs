@@ -10,6 +10,9 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private float attackCooldown = 1.2f;   // Segundos entre golpes de ESTE enemigo
     [SerializeField] private float maxFirstAttackDelay = 0.5f; // Retraso aleatorio al entrar en rango, para que no golpeen todos a la vez
 
+    [Header("Sonido (opcional: si está vacío se usa el del AudioConfig)")]
+    [SerializeField] private SoundData attackSound;
+
     private Transform player;
     private PlayerHealth playerHealth;
     private float nextAttackTime;
@@ -41,6 +44,7 @@ public class EnemyAttack : MonoBehaviour
 
         if (inRange && Time.time >= nextAttackTime)
         {
+            AudioManager.PlayAt(attackSound != null ? attackSound : AudioManager.Sounds.enemyAttack, transform.position);
             playerHealth.TakeDamage(damage);
             nextAttackTime = Time.time + attackCooldown;
         }

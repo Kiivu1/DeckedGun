@@ -126,6 +126,7 @@ public class Tienda : MonoBehaviour
 
         abierta = true;
         panel.SetActive(true);
+        AudioManager.Play(AudioManager.Sounds.shopOpen);
         textoMensaje.text = "";
         ActualizarUI();
 
@@ -146,6 +147,7 @@ public class Tienda : MonoBehaviour
 
         abierta = false;
         if (panel != null) panel.SetActive(false);
+        AudioManager.Play(AudioManager.Sounds.shopClose);
 
         if (movimiento != null) movimiento.enabled = true;
         if (camara != null) camara.enabled = true;
@@ -169,10 +171,12 @@ public class Tienda : MonoBehaviour
         {
             inventario.AnadirCarta(carta);
             textoMensaje.text = $"Has comprado {carta.cardName}";
+            AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
         }
         else
         {
             textoMensaje.text = "No tienes suficientes monedas";
+            AudioManager.Play(AudioManager.Sounds.purchaseFail);
         }
 
         ActualizarUI();
@@ -190,10 +194,12 @@ public class Tienda : MonoBehaviour
         {
             inventario.AnadirMunicion(paquete.tipo, paquete.balas);
             textoMensaje.text = $"Has comprado {paquete.balas} balas de {paquete.tipo}";
+            AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
         }
         else
         {
             textoMensaje.text = "No tienes suficientes monedas";
+            AudioManager.Play(AudioManager.Sounds.purchaseFail);
         }
 
         ActualizarUI();
