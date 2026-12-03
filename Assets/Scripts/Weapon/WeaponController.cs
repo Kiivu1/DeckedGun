@@ -70,6 +70,13 @@ public class WeaponController : MonoBehaviour
     {
         if (Time.time < nextShotTime) return;
 
+        // Sin balas en el cargador (o recargando) no se dispara. Si está vacío, empieza a recargar
+        if (!inventory.PuedeDisparar())
+        {
+            inventory.Recargar();
+            return;
+        }
+
         // Get the currently selected weapon.
         CardWeapon weapon = inventory.GetCurrentWeapon();
         if (weapon == null || weapon.bulletPrefab == null) return;
@@ -128,6 +135,12 @@ public class WeaponController : MonoBehaviour
         // Spawn at least one projectile per shot.
         int projectileCount = Mathf.Max(1, weapon.projectilesPerShot);
 
+        // La escopeta hace su daño en total, repartido entre todos los perdigones.
+        // El resto de armas hacen su daño con cada bala
+        float damagePerBullet = weapon.weaponType == WeaponType.Shotgun
+            ? weapon.damage / projectileCount
+            : weapon.damage;
+
         for (int i = 0; i < projectileCount; i++){
             // Choose an independent random offset for each projectile..
             Vector2 spread = Random.insideUnitCircle;
@@ -146,7 +159,7 @@ public class WeaponController : MonoBehaviour
                 shootPoint.position,
                 Quaternion.LookRotation(worldDirection));
 
-                bulletObject.GetComponent<BulletBasicDebug>().Damage = weapon.damage;
+                bulletObject.GetComponent<BulletParent>().Damage = damagePerBullet;
         }
 
         // One sound per shot, not per projectile (the shotgun fires several).

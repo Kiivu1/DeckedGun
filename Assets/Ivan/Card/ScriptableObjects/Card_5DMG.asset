@@ -18,7 +18,11 @@ MonoBehaviour:
   cardValue: 50
   cardAmmoBase: 5
   bulletPrefab: {fileID: 7321786511380070533, guid: 4de65de39b7dd81b3a6d8df103a1c1d5, type: 3}
-  damage: 5
+  damage: 10
+  tamanoCargador: 6
+  tiempoRecarga: 1.5
+  tipoMunicion: 2
+  municionInfinita: 0
   weaponType: 2
   projectilesPerShot: 1
   baseSpreadAngle: 0.86
