@@ -909,6 +909,9 @@ GameObject:
   - component: {fileID: 1293898742581725056}
   - component: {fileID: 6119292891380743666}
   - component: {fileID: 4815162342108151623}
+  - component: {fileID: 5300000000000000021}
+  - component: {fileID: 5300000000000000022}
+  - component: {fileID: 5300000000000000023}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -1146,3 +1149,46 @@ MonoBehaviour:
   colorCasilla: {r: 0, g: 0, b: 0, a: 0.55}
   colorBorde: {r: 1, g: 1, b: 1, a: 0.25}
   colorSeleccion: {r: 1, g: 0.85, b: 0.2, a: 1}
+--- !u!114 &5300000000000000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9023952381333883579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cae7005a8d5b23b4ebadddca198c5662, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Monedero
+  monedasIniciales: 25
+  puntosPorPago: 20
+  monedasPorPago: 5
+--- !u!114 &5300000000000000022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9023952381333883579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b82c6f97dd40c28410e08793359a16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextoMonedas
+  tamanoTexto: 32
+  separacion: 6
+  color: {r: 1, g: 0.84, b: 0.29, a: 1}
+--- !u!114 &5300000000000000023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9023952381333883579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f53499ff27416fbfa8628020baa6a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecompensaOleada
+  monedasPorOleada: 10

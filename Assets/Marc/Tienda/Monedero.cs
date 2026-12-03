@@ -1,13 +1,20 @@
 using System;
 using UnityEngine;
 
-// Monedero del jugador. De momento empieza con una cantidad fija y solo se gasta en la tienda.
-// Si el Player no lo tiene puesto, la tienda lo añade sola al entrar en ella.
+// Monedero del jugador: las monedas para gastar en la tienda y los puntos que dan los enemigos.
+// Matar enemigos da puntos; cada vez que se juntan puntosPorPago puntos, se convierten en monedasPorPago monedas.
+// Los puntos que sobran se guardan para el siguiente pago.
 public class Monedero : MonoBehaviour
 {
-    public int monedasIniciales = 200;
+    [Header("Monedas")]
+    public int monedasIniciales = 25;
+
+    [Header("Puntos")]
+    [Min(1)] public int puntosPorPago = 20;  // Puntos que hay que juntar para cobrar
+    [Min(0)] public int monedasPorPago = 5;  // Monedas que se cobran cada vez
 
     public int Monedas { get; private set; }
+    public int Puntos { get; private set; } // Puntos acumulados hacia el siguiente pago (de 0 a puntosPorPago - 1)
 
     // Se lanza cada vez que cambia la cantidad de monedas (para actualizar la UI)
     public event Action<int> AlCambiarMonedas;
@@ -27,12 +34,27 @@ public class Monedero : MonoBehaviour
         return true;
     }
 
-    // Para más adelante: dar monedas al matar enemigos, recoger objetos, etc.
+    // Da monedas directamente (por ejemplo, la recompensa por acabar una oleada)
     public void Anadir(int cantidad)
     {
         if (cantidad <= 0) return;
 
         Monedas += cantidad;
         AlCambiarMonedas?.Invoke(Monedas);
+    }
+
+    // Suma puntos (al matar enemigos). Por cada puntosPorPago puntos se cobran monedasPorPago monedas
+    public void AnadirPuntos(int cantidad)
+    {
+        if (cantidad <= 0) return;
+
+        Puntos += cantidad;
+
+        int pagos = Puntos / puntosPorPago;
+        if (pagos > 0)
+        {
+            Puntos -= pagos * puntosPorPago; // Los puntos que sobran se quedan para el siguiente pago
+            Anadir(pagos * monedasPorPago);
+        }
     }
 }

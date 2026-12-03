@@ -19,6 +19,10 @@ MonoBehaviour:
   cardAmmoBase: 999
   bulletPrefab: {fileID: 7321786511380070533, guid: e7e3ef7198caafd03b494fbfa9d64979, type: 3}
   damage: 1
+  tamanoCargador: 20
+  tiempoRecarga: 1
+  tipoMunicion: 0
+  municionInfinita: 1
   weaponType: 0
   projectilesPerShot: 1
   baseSpreadAngle: 2.92
