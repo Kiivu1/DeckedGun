@@ -1,0 +1,122 @@
+using UnityEngine;
+
+public abstract class Weapon : MonoBehaviour
+{
+
+    [SerializeField] protected Transform shootPoint;
+
+    public abstract WeaponType Type {get; }
+
+    private float lastShootTime = float.NegativeInfinity;
+    private float currentSpread;
+    private CardWeapon lastShotData;
+
+    public virtual bool Shoot(
+        CardWeapon weaponData,
+        Camera playerCamera,
+        Transform owner,
+        float aimDistance,
+        LayerMask aimMask,
+        float rapidShotWindow,
+        float spreadPerShot)
+    {
+
+        if(weaponData == null || weaponData.bulletPrefab == null) return false;
+
+        if(shootPoint == null){
+            Debug.LogWarning("Shoot point is not assigned for weapon: " + gameObject.name, this);
+            return false;
+        }
+
+        //Busca el impacto más cercano al centro de la pantalla. Si no encuentra ninguno, apunta a un punto situado a aimDistance.
+        if (playerCamera == null)
+        {
+            Debug.LogWarning("No player camera assigned.", this);
+            return false;
+        }
+
+        Ray aimRay = playerCamera.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
+
+        Vector3 targetPoint = aimRay.GetPoint(aimDistance);
+        float nearestDistance = aimDistance;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            aimRay,
+            aimDistance,
+            aimMask,
+            QueryTriggerInteraction.Collide
+        );
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (owner != null && hit.collider.transform.IsChildOf(owner))
+                continue;
+
+            if (hit.collider.GetComponentInParent<BulletParent>() != null)
+                continue;
+
+            if (hit.distance >= nearestDistance)
+                continue;
+
+            nearestDistance = hit.distance;
+            targetPoint = hit.point;
+        }
+
+        Vector3 aimDirection = targetPoint - shootPoint.position;
+
+        if (aimDirection.sqrMagnitude < 0.0001f ||
+            Vector3.Dot(aimDirection, aimRay.direction) <= 0f)
+        {
+            aimDirection = aimRay.direction;
+        }
+
+        Quaternion aimRotation = Quaternion.LookRotation(aimDirection);
+
+        // Update the current spread based on the time since the last shot
+        bool isRapidShot = lastShotData == weaponData && (Time.time - lastShootTime) <= rapidShotWindow;
+
+        float shotSpread = isRapidShot ? Mathf.Min(currentSpread + spreadPerShot, weaponData.spreadAngle) : 0f;
+
+        float totalSpread = weaponData.spreadAngle + shotSpread;
+
+        float spreadRadius = Mathf.Tan(totalSpread * Mathf.Deg2Rad);
+
+        // Calculate the number of projectiles to shoot based on the weapon data
+        int projectileCount = Mathf.Max(1, weaponData.projectilesPerShot);
+
+        for(int i = 0;i < projectileCount; i++)
+        {
+      
+            Vector2 spread = Random.insideUnitCircle * spreadRadius;
+
+            Vector3 localDirection = new Vector3(spread.x, spread.y, 1f).normalized;
+
+            Vector3 worldDirection = aimRotation * localDirection;
+
+            GameObject bulletObject  = Instantiate(
+                weaponData.bulletPrefab,
+                shootPoint.position,
+                Quaternion.LookRotation(worldDirection, shootPoint.up)
+            );
+
+            BulletParent bulletParent = shootPoint.GetComponentInParent<BulletParent>();
+            if(bulletParent != null)
+            {
+                bulletParent.Damage = weaponData.damage;
+            }
+            else
+            {
+                Debug.LogWarning("BulletParent component not found in parent hierarchy of shoot point for weapon: " + gameObject.name, this);
+            }
+        }
+
+        currentSpread = shotSpread;
+        lastShootTime = Time.time;
+        lastShotData = weaponData;
+
+        return true;
+    }
+ 
+}

@@ -12,18 +12,18 @@ public class BulletBasicDebug : BulletParent
         StartCoroutine(DeleteBulletRoutine());
     }
 
-    void Update()
+    protected override void Update()
     {
         MoveBullet();
     }
 
-    void MoveBullet()
+    protected override void MoveBullet()
     {
         // Moves the bullet forward relative to its rotation
         transform.Translate(Vector3.forward * speed * Time.deltaTime);
     }
 
-    IEnumerator DeleteBulletRoutine()
+    protected override IEnumerator DeleteBulletRoutine()
     {
         yield return new WaitForSeconds(lifeTime);
         Destroy(gameObject);
