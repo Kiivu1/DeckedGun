@@ -24,6 +24,9 @@ MonoBehaviour:
     shotgunShot: {fileID: 11400000, guid: 20ef2f8a19919fe43845a52f8c048a42, type: 2}
     weaponSwitch: {fileID: 11400000, guid: 42b5ecc599b3bde4d952f21cc13901a9, type: 2}
     cardDepleted: {fileID: 11400000, guid: c36dca4a76a02894bb973436f8aaadd3, type: 2}
+    reloadStart: {fileID: 11400000, guid: cedc68ea15d54c00a69157625c596187, type: 2}
+    reloadShell: {fileID: 11400000, guid: 0ce614b2c57543708297766c357dea74, type: 2}
+    reloadEnd: {fileID: 11400000, guid: 3dd925337a1547d4b8df76356f42043d, type: 2}
     enemyHurt: {fileID: 11400000, guid: 71fc5c2c842c25f4688db9cb88650692, type: 2}
     enemyDeath: {fileID: 11400000, guid: d33465aa421697a40906b01ab2b98cda, type: 2}
     enemyAttack: {fileID: 11400000, guid: e64a8f11dbae01942a9ae79782c5d60c, type: 2}

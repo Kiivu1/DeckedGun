@@ -54,6 +54,9 @@ public static class AudioSetup
         Ensure(ref s.shotgunShot, "SFX_ShotgunShot", AudioCategory.SFX, maxSimultaneous: 3);
         Ensure(ref s.weaponSwitch, "SFX_WeaponSwitch", AudioCategory.SFX, volume: 0.6f, maxSimultaneous: 1);
         Ensure(ref s.cardDepleted, "SFX_CardDepleted", AudioCategory.SFX, volume: 0.8f, maxSimultaneous: 1);
+        Ensure(ref s.reloadStart, "SFX_ReloadStart", AudioCategory.SFX, volume: 0.7f, maxSimultaneous: 1);
+        Ensure(ref s.reloadShell, "SFX_ReloadShell", AudioCategory.SFX, volume: 0.7f, pitch: 0.08f, maxSimultaneous: 2);
+        Ensure(ref s.reloadEnd, "SFX_ReloadEnd", AudioCategory.SFX, volume: 0.8f, maxSimultaneous: 1);
 
         // Enemigos (3D)
         Ensure(ref s.enemyHurt, "SFX_EnemyHurt", AudioCategory.SFX, volume: 0.7f, pitch: 0.1f, spatial: true, maxSimultaneous: 4, minInterval: 0.05f);

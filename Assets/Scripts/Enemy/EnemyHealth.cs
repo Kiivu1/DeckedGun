@@ -41,7 +41,38 @@ public class EnemyHealth : MonoBehaviour
         isDead = true;
         // Suena desde el AudioManager, así no se corta al destruir el enemigo
         AudioManager.PlayAt(deathSound != null ? deathSound : AudioManager.Sounds.enemyDeath, transform.position);
+
+        // La oleada cuenta la baja ya, aunque el cuerpo tarde un poco en desaparecer
         OnDeath?.Invoke(this);
-        Destroy(gameObject);
+
+        // Sin animación de muerte desaparece al momento; con ella, se queda quieto hasta que termina
+        EnemyAnimator enemyAnimator = GetComponent<EnemyAnimator>();
+        float delay = enemyAnimator != null ? enemyAnimator.DeathDuration : 0f;
+        if (delay <= 0f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        StopBehaviour();
+        enemyAnimator.PlayDeath();
+        Destroy(gameObject, delay);
+    }
+
+    // Un enemigo muerto no se mueve, no ataca, no recibe balas ni bloquea el paso
+    void StopBehaviour()
+    {
+        foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
+        {
+            if (behaviour != this && !(behaviour is EnemyAnimator)) behaviour.enabled = false;
+        }
+
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+        {
+            col.enabled = false;
+        }
+
+        UnityEngine.AI.NavMeshAgent agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+        if (agent != null) agent.enabled = false;
     }
 }

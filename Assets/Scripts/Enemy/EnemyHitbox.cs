@@ -12,20 +12,24 @@ public class EnemyHitbox : MonoBehaviour
     [SerializeField] private Color hitColor = Color.red; // Color al que cambia el enemigo al recibir un impacto
     [SerializeField] private float flashTime = 0.1f;     // Segundos que se queda con hitColor tras el impacto
 
-    private Renderer rend;    // Renderer del enemigo, para poder cambiarle el color
-    private Color baseColor;  // Color original, para restaurarlo después del parpadeo
+    // Todas las piezas visibles del enemigo (un modelo puede tener varias mallas)
+    private Renderer[] renderers;
+    private MaterialPropertyBlock flashBlock;
     private EnemyHealth health; // Vida del enemigo (puede estar en este objeto o en un padre)
 
     void Awake()
     {
         health = GetComponentInParent<EnemyHealth>();
 
-        // Busca el Renderer en este objeto o en sus hijos (por si la malla está en un hijo)
-        rend = GetComponentInChildren<Renderer>();
+        // Busca las mallas en el enemigo entero (el modelo suele estar en un hijo)
+        GameObject enemyRoot = health != null ? health.gameObject : gameObject;
+        renderers = enemyRoot.GetComponentsInChildren<Renderer>();
 
-        // Guarda el color inicial. Usar .material crea una copia del material solo para este enemigo,
-        // así el parpadeo no cambia el color de los demás objetos que comparten material
-        if (rend != null) baseColor = rend.material.color;
+        // El parpadeo tiñe los materiales con un MaterialPropertyBlock: no crea copias de los materiales
+        // y, al quitarlo, cada pieza recupera su color y su textura originales
+        flashBlock = new MaterialPropertyBlock();
+        flashBlock.SetColor("_BaseColor", hitColor); // Materiales URP (Lit, Unlit...)
+        flashBlock.SetColor("_Color", hitColor);     // Materiales de modelos importados con otros shaders
     }
 
     // Unity llama a este método automáticamente cuando otro collider entra en nuestro trigger
@@ -53,7 +57,7 @@ public class EnemyHitbox : MonoBehaviour
         // La vida la gestiona EnemyHealth; si muere, destruye el enemigo
         if (health != null) health.TakeDamage(damage);
 
-        if (rend != null)
+        if (renderers.Length > 0)
         {
             // Si ya había un parpadeo en curso lo cortamos para que no se solapen
             StopAllCoroutines();
@@ -61,11 +65,19 @@ public class EnemyHitbox : MonoBehaviour
         }
     }
 
-    // Corrutina: pone el enemigo en hitColor, espera flashTime segundos y vuelve al color original
+    // Corrutina: tiñe el enemigo de hitColor, espera flashTime segundos y vuelve a sus colores originales
     IEnumerator FlashRoutine()
     {
-        rend.material.color = hitColor;
+        SetFlash(true);
         yield return new WaitForSeconds(flashTime);
-        rend.material.color = baseColor;
+        SetFlash(false);
+    }
+
+    void SetFlash(bool on)
+    {
+        foreach (Renderer r in renderers)
+        {
+            if (r != null) r.SetPropertyBlock(on ? flashBlock : null);
+        }
     }
 }

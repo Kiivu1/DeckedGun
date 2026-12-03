@@ -41,6 +41,9 @@ public class GameSounds
     public SoundData shotgunShot;
     public SoundData weaponSwitch;
     public SoundData cardDepleted;   // Una carta se queda sin munición y desaparece
+    public SoundData reloadStart;    // Empieza la recarga (sacar el cargador / abrir el arma)
+    public SoundData reloadShell;    // Cada bala que se mete en las armas que recargan de 1 en 1
+    public SoundData reloadEnd;      // Termina la recarga (meter el cargador y montar el arma)
 
     [Header("Enemigos (por defecto)")]
     public SoundData enemyHurt;

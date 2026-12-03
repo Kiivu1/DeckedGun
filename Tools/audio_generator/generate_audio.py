@@ -5,7 +5,8 @@ Crea los efectos en Assets/Audio/SFX y la música en Assets/Audio/Music, les pon
 (conservando el GUID si ya existía) y los asigna en los SoundData y en Resources/AudioConfig.
 
 Uso (desde la raíz del proyecto, con numpy y soundfile instalados):
-    python Tools/audio_generator/generate_audio.py
+    python Tools/audio_generator/generate_audio.py              (todo)
+    python Tools/audio_generator/generate_audio.py . SFX_ReloadEnd SFX_ReloadShell   (solo esos)
 
 Para cambiar un sonido: edita su función, vuelve a ejecutar el script y vuelve a la ventana de Unity.
 """
@@ -380,12 +381,54 @@ def button_click(seed):
     return fft_filter(noise(d, seed), hp=2500) * expenv(d, 0.003) * 0.5 + sine(sweep(900, 700, 0.03, d), d) * expenv(d, 0.03)
 
 
+def metal_click(d, at, seed, bright=3000.0, ring=2400.0, level=1.0):
+    """Chasquido metálico corto: golpe de ruido agudo con una pequeña resonancia."""
+    click = fft_filter(noise(d, seed), hp=bright) * expenv(d, 0.004, delay=at)
+    body = fft_filter(noise(d, seed + 1), lp=2500, hp=300) * expenv(d, 0.015, delay=at) * 0.6
+    tone = (sine(ring, d) + 0.5 * sine(ring * 1.53, d)) * expenv(d, 0.03, delay=at) * 0.25
+    return (click + body + tone) * level
+
+
+def reload_start(seed):
+    """Soltar el cargador: clic del retén, roce al salir y golpe seco."""
+    d = 0.6
+    x = metal_click(d, 0.0, seed, ring=2800)
+    t = T(d)
+    slide_env = np.where((t > 0.06) & (t < 0.26), np.sin(np.pi * np.clip((t - 0.06) / 0.2, 0, 1)) ** 2, 0)
+    scrape = tv_bandpass(noise(d, seed + 5), sweep(1400, 900, 0.3, d), sweep(4200, 2600, 0.3, d)) * slide_env * 1.2
+    x += scrape + metal_click(d, 0.28, seed + 9, bright=1500, ring=900, level=0.6)
+    return reverb(x, 0.35, 0.1, seed)
+
+
+def reload_shell(seed):
+    """Meter un cartucho: roce corto y clic de encaje."""
+    d = 0.3
+    t = T(d)
+    env = np.where(t < 0.07, np.sin(np.pi * np.clip(t / 0.07, 0, 1)) ** 2, 0)
+    push = tv_bandpass(noise(d, seed), sweep(900, 1500, 0.07, d), sweep(2600, 4000, 0.07, d)) * env
+    x = push + metal_click(d, 0.075, seed + 3, ring=2100, level=0.9)
+    return reverb(x, 0.3, 0.1, seed)
+
+
+def reload_end(seed):
+    """Meter el cargador y montar el arma: clac, y corredera atrás y adelante (chk-chak)."""
+    d = 0.8
+    x = metal_click(d, 0.0, seed, bright=1800, ring=1200, level=1.0)
+    x += fft_filter(noise(d, seed + 2), lp=900) * expenv(d, 0.03) * 0.8      # Golpe del cargador
+    x += metal_click(d, 0.2, seed + 4, ring=2600, level=0.8)                 # Corredera atrás
+    x += metal_click(d, 0.3, seed + 6, bright=2200, ring=1800, level=1.1)   # Corredera adelante
+    return reverb(x, 0.4, 0.12, seed)
+
+
 # Nombre del SoundData -> (función, número de variaciones)
 SFX = {
     "SFX_PistolShot": (pistol, 3),
     "SFX_ShotgunShot": (shotgun, 2),
     "SFX_WeaponSwitch": (weapon_switch, 1),
     "SFX_CardDepleted": (card_depleted, 1),
+    "SFX_ReloadStart": (reload_start, 1),
+    "SFX_ReloadShell": (reload_shell, 2),
+    "SFX_ReloadEnd": (reload_end, 1),
     "SFX_EnemyHurt": (enemy_hurt, 3),
     "SFX_EnemyDeath": (enemy_death, 2),
     "SFX_EnemyAttack": (enemy_attack, 2),
@@ -661,7 +704,13 @@ def main():
     os.makedirs(SFX_DIR, exist_ok=True)
     os.makedirs(MUSIC_DIR, exist_ok=True)
 
+    # Opcional: nombres a generar después de la ruta del proyecto (por ejemplo SFX_ReloadEnd).
+    # Sin nombres se genera todo
+    only = set(sys.argv[2:])
+
     for name, (fn, variations) in SFX.items():
+        if only and name not in only:
+            continue
         guids = []
         for v in range(variations):
             x = finish(fn(1000 + v * 17))
@@ -672,6 +721,8 @@ def main():
         print(f"  {name}: {variations} clip(s)")
 
     for field, (name, fn) in MUSIC.items():
+        if only and name not in only:
+            continue
         x = fn()
         path = os.path.join(MUSIC_DIR, name + ".ogg")
         # Por bloques: libsndfile desborda la pila en Windows si recibe todo el OGG de golpe

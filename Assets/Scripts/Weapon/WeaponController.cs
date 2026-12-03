@@ -24,8 +24,16 @@ public class WeaponController : MonoBehaviour
     [SerializeField, Min(0f)] private float spreadPerShot = 0.5f;
 
     [Header("Weapon Models")]
+    // One model per weapon type. Gun and Revolver use the pistol model if they have none.
+    // If the active model has a child called "Muzzle", bullets come out of it (the real end of the barrel);
+    // otherwise the muzzle points above are used.
     [SerializeField] private GameObject pistolModel;
+    [SerializeField] private GameObject gunModel;
+    [SerializeField] private GameObject revolverModel;
     [SerializeField] private GameObject shotgunModel;
+
+    private const string MuzzleName = "Muzzle";
+    private GameObject activeModel;
 
     // Track the previous successful shot and its accumulated spread.
     private float lastShotTime = float.NegativeInfinity;
@@ -49,21 +57,55 @@ public class WeaponController : MonoBehaviour
 
     void UpdateWeaponModel(){
         CardWeapon weapon = inventory != null ? inventory.GetCurrentWeapon(): null;
-
-        bool showPistol = weapon != null && weapon.weaponType == WeaponType.Pistol;
-
-        bool showShotgun = weapon != null && weapon.weaponType == WeaponType.Shotgun;
+        activeModel = weapon != null ? GetModel(weapon.weaponType) : null;
 
         // Only change visibility when necessary.
-        if (pistolModel != null && pistolModel.activeSelf != showPistol)
+        SetVisible(pistolModel);
+        SetVisible(gunModel);
+        SetVisible(revolverModel);
+        SetVisible(shotgunModel);
+    }
+
+    void SetVisible(GameObject model)
+    {
+        if (model == null) return;
+
+        bool show = model == activeModel;
+        if (model.activeSelf != show) model.SetActive(show);
+    }
+
+    GameObject GetModel(WeaponType type)
+    {
+        switch (type)
         {
-            pistolModel.SetActive(showPistol);
+            case WeaponType.Gun: return gunModel != null ? gunModel : pistolModel;
+            case WeaponType.Revolver: return revolverModel != null ? revolverModel : pistolModel;
+            case WeaponType.Shotgun: return shotgunModel;
+            default: return pistolModel;
+        }
+    }
+
+    // Where bullets come out: the "Muzzle" of the visible model, or the muzzle point of its type
+    Transform GetShootPoint(WeaponType type)
+    {
+        if (activeModel != null)
+        {
+            Transform muzzle = FindChild(activeModel.transform, MuzzleName);
+            if (muzzle != null) return muzzle;
         }
 
-        if (shotgunModel != null && shotgunModel.activeSelf != showShotgun)
+        return type == WeaponType.Shotgun ? shotgunShootPoint : pistolShootPoint;
+    }
+
+    static Transform FindChild(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
         {
-            shotgunModel.SetActive(showShotgun);
+            if (child.name == childName) return child;
+            Transform found = FindChild(child, childName);
+            if (found != null) return found;
         }
+        return null;
     }
 
    void TryShoot()
@@ -81,10 +123,8 @@ public class WeaponController : MonoBehaviour
         CardWeapon weapon = inventory.GetCurrentWeapon();
         if (weapon == null || weapon.bulletPrefab == null) return;
 
-        // Select the muzzle associated with the weapon type.
-        Transform shootPoint = weapon.weaponType == WeaponType.Shotgun
-            ? shotgunShootPoint
-            : pistolShootPoint;
+        // Select the muzzle of the visible weapon model.
+        Transform shootPoint = GetShootPoint(weapon.weaponType);
 
         // Check the required references before creating projectiles.
         if (shootPoint == null || playerCamera == null)

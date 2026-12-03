@@ -151,6 +151,7 @@ public class InventoryCard : MonoBehaviour
         cartaRecargando = actual;
         maxReloadTimer = actual.weapon.tiempoRecarga;
         currReloadTimer = maxReloadTimer;
+        AudioManager.Play(AudioManager.Sounds.reloadStart);
     }
 
     // Cuenta el tiempo de la recarga y, al acabar, llena el cargador.
@@ -166,6 +167,7 @@ public class InventoryCard : MonoBehaviour
         if (cartaRecargando.weapon.recargaUnoAUno)
         {
             LlenarCargador(cartaRecargando, 1);
+            AudioManager.Play(AudioManager.Sounds.reloadShell);
 
             if (PuedeRecargar(cartaRecargando))
             {
@@ -178,6 +180,7 @@ public class InventoryCard : MonoBehaviour
             LlenarCargador(cartaRecargando);
         }
 
+        AudioManager.Play(AudioManager.Sounds.reloadEnd);
         CancelarRecarga();
     }
 
