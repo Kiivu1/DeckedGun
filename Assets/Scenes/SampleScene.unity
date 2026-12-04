@@ -525,7 +525,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 402475180}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.25, y: 0.2, z: 0.9}
   m_ConstrainProportionsScale: 0
@@ -972,6 +972,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 50aae8e0aa3c116ed876ad33e3e515d9, type: 2}
   - {fileID: 11400000, guid: 634fda965663bf37da8cf02e51058099, type: 2}
   - {fileID: 11400000, guid: c2435034ba52e6bb3b0d25aebe869150, type: 2}
+  municion:
+  - tipo: 1
+    balas: 12
+    precio: 15
+  - tipo: 2
+    balas: 6
+    precio: 20
+  - tipo: 3
+    balas: 5
+    precio: 25
   pausarJuego: 1
   alturaDeteccion: 1
 --- !u!65 &712402771
@@ -1468,6 +1478,8 @@ GameObject:
   - component: {fileID: 1783651987}
   - component: {fileID: 1783651989}
   - component: {fileID: 1783651988}
+  - component: {fileID: 1783651991}
+  - component: {fileID: 1783651990}
   m_Layer: 6
   m_Name: WeaponRoot
   m_TagString: Untagged
@@ -1525,8 +1537,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   inventory: {fileID: 377893912}
   playerCamera: {fileID: 2087599835}
-  pistolShootPoint: {fileID: 458566552}
-  shotgunShootPoint: {fileID: 458566552}
+  weapons:
+  - {fileID: 1783651990}
+  - {fileID: 1783651991}
   shotInterval: 0.3
   aimDistance: 50
   aimMask:
@@ -1536,6 +1549,34 @@ MonoBehaviour:
   spreadPerShot: 0.5
   pistolModel: {fileID: 144127585}
   shotgunModel: {fileID: 402475180}
+--- !u!114 &1783651990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783651986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f24227a091315848aaf33ccbdb7a02d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pistol
+  shootPoint: {fileID: 458566552}
+  weaponModel: {fileID: 0}
+--- !u!114 &1783651991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783651986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1768d04a285068b4b83c6924e7ed238b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shotgun
+  shootPoint: {fileID: 177717578}
+  weaponModel: {fileID: 0}
 --- !u!1 &1789190234
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,9 +7,8 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private InventoryCard inventory;
     [SerializeField] private Camera playerCamera;
 
-    [Header("Muzzle Points")]
-    [SerializeField] private Transform pistolShootPoint;
-    [SerializeField] private Transform shotgunShootPoint;
+    [Header("Avalible Weapons")]
+    [SerializeField] private Weapon[] weapons;
 
     [Header("Shooting")]
     [SerializeField, Min(0f)] private float shotInterval = 0.2f;
@@ -27,12 +26,22 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private GameObject pistolModel;
     [SerializeField] private GameObject shotgunModel;
 
-    // Track the previous successful shot and its accumulated spread.
-    private float lastShotTime = float.NegativeInfinity;
-    private float currentSpread = 0f;
-    private CardWeapon lastShotWeapon;
-
     private float nextShotTime;
+
+    // Finds the weapon component that matches the selected card's weapon type.
+    private Weapon GetWeaponComponent(WeaponType weaponType)
+    {
+        if(weapons == null) return null;
+        
+        foreach (Weapon weapon in weapons)
+        {
+            // Skip empty entries and return the matching component.
+            if (weapon != null && weapon.Type == weaponType)
+                return weapon;
+        }
+        // No component is registered for this weapon type.
+        return null;
+    }
 
     void Update()
     {
@@ -66,115 +75,70 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+    // Finds the component that matches the selected weapon type.
+    private Weapon GetWeapon(WeaponType weaponType)
+    {
+        if (weapons == null) return null;
+
+        foreach (Weapon weapon in weapons)
+        {
+            if (weapon != null && weapon.Type == weaponType)
+            {
+                return weapon;
+            }
+        }
+
+        // No matching weapon component was assigned.
+        return null;
+    }
+
    void TryShoot()
     {
+        // Prevent firing before the cooldown has finished.
         if (Time.time < nextShotTime) return;
 
-        // Sin balas en el cargador (o recargando) no se dispara. Si está vacío, empieza a recargar
+        // Try to reload if the current weapon cannot fire.
         if (!inventory.PuedeDisparar())
         {
             inventory.Recargar();
             return;
         }
 
-        // Get the currently selected weapon.
-        CardWeapon weapon = inventory.GetCurrentWeapon();
-        if (weapon == null || weapon.bulletPrefab == null) return;
+        // Get the selected card and its matching weapon component.
+        CardWeapon weaponData = inventory.GetCurrentWeapon();
+        if (weaponData == null) return;
 
-        // Select the muzzle associated with the weapon type.
-        Transform shootPoint = weapon.weaponType == WeaponType.Shotgun
-            ? shotgunShootPoint
-            : pistolShootPoint;
+        Weapon selectedWeapon = GetWeapon(weaponData.weaponType);
 
-        // Check the required references before creating projectiles.
-        if (shootPoint == null || playerCamera == null)
+        if (selectedWeapon == null)
         {
             Debug.LogWarning(
-                "Assign the selected weapon's muzzle point and Player Camera.",this);
+                "No weapon component assigned for type: " + weaponData.weaponType,
+                this
+            );
             return;
         }
 
-        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        Vector3 targetPoint = ray.GetPoint(aimDistance);
-        float nearestDistance = aimDistance;
+        // Let the weapon handle aiming, spread, projectiles and damage.
+        bool shotFired = selectedWeapon.Shoot(
+            weaponData,
+            playerCamera,
+            inventory.transform,
+            aimDistance,
+            aimMask,
+            rapidShotWindow,
+            spreadPerShot
+        );
 
-        // Incluye hitboxes Trigger, pero ignora al propio jugador y las balas.
-        RaycastHit[] hits = Physics.RaycastAll(
-            ray, aimDistance, aimMask, QueryTriggerInteraction.Collide);
+        // Failed shots must not consume ammo or start the cooldown.
+        if (!shotFired) return;
 
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider.transform.IsChildOf(inventory.transform)) continue;
-            if (hit.collider.GetComponentInParent<BulletBasicDebug>() != null) continue;
-            if (hit.distance >= nearestDistance) continue;
+        // Play one sound per shot, regardless of the projectile count.
+        AudioManager.Play(weaponData.shootSound != null
+            ? weaponData.shootSound
+            : AudioManager.Sounds.GetShot(weaponData.weaponType));
 
-            nearestDistance = hit.distance;
-            targetPoint = hit.point;
-        }
-
-        Vector3 direction = targetPoint - shootPoint.position;
-        if (direction.sqrMagnitude < 0.0001f || Vector3.Dot(direction, ray.direction) <= 0f)
-            direction = ray.direction;
-
-        // Continue accumulating spread only when firing the same weapon quickly.
-        bool isRapidShot =
-            lastShotWeapon == weapon &&
-            Time.time - lastShotTime <= rapidShotWindow;
-
-        // The first shot after a pause or a weapon change is accurate.
-        float shotSpread = isRapidShot
-            ? Mathf.Min(currentSpread + spreadPerShot, weapon.spreadAngle)
-            : 0f;
-
-        // Combine base spread with the additional rapid-fire spread.
-        float totalSpread = weapon.baseSpreadAngle + shotSpread;
-        float spreadRadius = Mathf.Tan(totalSpread * Mathf.Deg2Rad);
-
-        Quaternion shootRotation = Quaternion.LookRotation(direction);
-
-        // Spawn at least one projectile per shot.
-        int projectileCount = Mathf.Max(1, weapon.projectilesPerShot);
-
-        // La escopeta hace su daño en total, repartido entre todos los perdigones.
-        // El resto de armas hacen su daño con cada bala
-        float damagePerBullet = weapon.weaponType == WeaponType.Shotgun
-            ? weapon.damage / projectileCount
-            : weapon.damage;
-
-        for (int i = 0; i < projectileCount; i++){
-            // Choose an independent random offset for each projectile..
-            Vector2 spread = Random.insideUnitCircle;
-
-            Vector3 localDirection = new Vector3(
-                spread.x * spreadRadius,
-                spread.y * spreadRadius,
-                1f
-            ).normalized;
-
-            // Convert the local projectile direction into world space.
-            Vector3 worldDirection = shootRotation * localDirection;
-
-            GameObject bulletObject = Instantiate(
-                weapon.bulletPrefab,
-                shootPoint.position,
-                Quaternion.LookRotation(worldDirection));
-
-                bulletObject.GetComponent<BulletParent>().Damage = damagePerBullet;
-        }
-
-        // One sound per shot, not per projectile (the shotgun fires several).
-        // The card can have its own sound; otherwise the default for its weapon type is used.
-        AudioManager.Play(weapon.shootSound != null
-            ? weapon.shootSound
-            : AudioManager.Sounds.GetShot(weapon.weaponType));
-
-        //consume one ammo per shot
         inventory.ConsumeAmmo();
-
-        // Update spread and cooldown only after a successful shot.
-        currentSpread = shotSpread;
-        lastShotTime = Time.time;
-        lastShotWeapon = weapon;
         nextShotTime = Time.time + shotInterval;
     }
 }

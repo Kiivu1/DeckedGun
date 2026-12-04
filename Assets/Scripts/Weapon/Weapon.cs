@@ -4,12 +4,25 @@ public abstract class Weapon : MonoBehaviour
 {
 
     [SerializeField] protected Transform shootPoint;
+    // Visual object shown while this weapon is selected.
+    [SerializeField] private GameObject weaponModel;
 
     public abstract WeaponType Type {get; }
 
     private float lastShootTime = float.NegativeInfinity;
     private float currentSpread;
     private CardWeapon lastShotData;
+
+    protected virtual float GetProjectileDamage(CardWeapon weaponData, int projectileCount)
+    {
+        return weaponData.damage;
+    }
+
+    public void SetVisible(bool visible)
+    {
+        if(weaponModel != null && weaponModel.activeSelf != visible)
+            weaponModel.SetActive(visible);
+    }
 
     public virtual bool Shoot(
         CardWeapon weaponData,
@@ -79,19 +92,21 @@ public abstract class Weapon : MonoBehaviour
 
         float shotSpread = isRapidShot ? Mathf.Min(currentSpread + spreadPerShot, weaponData.spreadAngle) : 0f;
 
-        float totalSpread = weaponData.spreadAngle + shotSpread;
+        float totalSpread = weaponData.baseSpreadAngle + shotSpread;
 
         float spreadRadius = Mathf.Tan(totalSpread * Mathf.Deg2Rad);
 
         // Calculate the number of projectiles to shoot based on the weapon data
         int projectileCount = Mathf.Max(1, weaponData.projectilesPerShot);
 
+        float projectileDamage = GetProjectileDamage(weaponData, projectileCount);
+
         for(int i = 0;i < projectileCount; i++)
         {
       
             Vector2 spread = Random.insideUnitCircle * spreadRadius;
 
-            Vector3 localDirection = new Vector3(spread.x, spread.y, 1f).normalized;
+            Vector3 localDirection = new Vector3(spread.x, spread.y, 1f).normalized; 
 
             Vector3 worldDirection = aimRotation * localDirection;
 
@@ -101,17 +116,17 @@ public abstract class Weapon : MonoBehaviour
                 Quaternion.LookRotation(worldDirection, shootPoint.up)
             );
 
-            BulletParent bulletParent = shootPoint.GetComponentInParent<BulletParent>();
+            BulletParent bulletParent = bulletObject.GetComponentInParent<BulletParent>();
             if(bulletParent != null)
             {
-                bulletParent.Damage = weaponData.damage;
+                bulletParent.Damage = projectileDamage;
             }
             else
             {
-                Debug.LogWarning("BulletParent component not found in parent hierarchy of shoot point for weapon: " + gameObject.name, this);
+                Debug.LogWarning("The bullet prefab needs a component derived from BulletParent.", bulletObject);
             }
         }
-
+ 
         currentSpread = shotSpread;
         lastShootTime = Time.time;
         lastShotData = weaponData;
