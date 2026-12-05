@@ -252,4 +252,8 @@ MonoBehaviour:
   damage: 25
   speed: 20
   gravityScale: 0.5
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 8
+  groundCheckRadius: 0.25
   explosionRadius: 3

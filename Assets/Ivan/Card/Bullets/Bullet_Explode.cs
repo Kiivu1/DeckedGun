@@ -7,6 +7,8 @@ public class Bullet_Explode : BulletParent
     [Header("Movement")]
     [SerializeField] private float speed = 10f;
     [SerializeField] private float gravityScale = 1f;
+    [SerializeField] private LayerMask groundLayers;
+    [SerializeField, Min(0.01f)] private float groundCheckRadius = 1f;
 
     // Current projectile velocity in world space.
     private Vector3 velocity;
@@ -34,10 +36,43 @@ public class Bullet_Explode : BulletParent
         // Calculate acceleration using the project's gravity.
         Vector3 acceleration = Physics.gravity * gravityScale;
 
-        // Move in world space using velocity and gravitational acceleration.
-        transform.position +=
-            velocity * deltaTime +
+        // Calculate how far the projectile will travel this frame,
+        // accounting for its current velocity and gravity.
+        Vector3 displacement = velocity * deltaTime +
             acceleration * (0.5f * deltaTime * deltaTime);
+
+        // A sphere cast can miss surfaces that already overlap the projectile.
+        if (Physics.CheckSphere(
+                transform.position,
+                groundCheckRadius,
+                groundLayers,
+                QueryTriggerInteraction.Ignore))
+        {
+            // Use the projectile's current position when it already overlaps a surface.
+            HandleImpact(transform.position);
+            return;
+        }
+
+        float distance = displacement.magnitude;
+
+        // Sweep a sphere along the movement path before moving the projectile.
+        // Only check the selected layers and ignore trigger colliders.
+        if (distance > 0f && Physics.SphereCast(
+                transform.position,
+                groundCheckRadius,
+                displacement / distance,
+                out RaycastHit hit,
+                distance,
+                groundLayers,
+                QueryTriggerInteraction.Ignore))
+        {
+            // Explode at the point where the projectile touches the surface.
+            HandleImpact(hit.point);
+            return;
+        }
+
+        // Move the projectile when the path is clear.
+        transform.position += displacement;
 
         // Accumulate downward velocity over time.
         velocity += acceleration * deltaTime;
