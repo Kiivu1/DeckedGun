@@ -3,10 +3,11 @@ using System.Collections;
 
 public enum WeaponType
 {
-    Pistol,     //1 DMG
+    Gunny,     //1 DMG
     Gun,        //3 DMG
     Revolver,   //5 DMG
-    Shotgun     //THE SHOTGUN
+    Shotgun,    //THE SHOTGUN
+    Cannon     //20 DMG
 }
 
 // Tipo de munición. Las armas con el mismo tipo comparten las balas de reserva
@@ -16,7 +17,8 @@ public enum TipoMunicion
     Pistola,
     Gun,
     Revolver,
-    Cartuchos
+    Cartuchos,
+    Cannonball
 }
 
 [CreateAssetMenu(fileName = "CardWeapon", menuName = "Cards/Item/Weapon")]
@@ -27,6 +29,11 @@ public class CardWeapon : CardItem
 
     public float damage = 10f;      //damage of each bullet (en la escopeta es el daño total del disparo, repartido entre los perdigones)
 
+    [Header("Starting Ammo")]
+    [Tooltip("Reserve ammo granted when acquiring this weapon. -1 uses the default reserve calculation.")]
+    [Min(-1)]
+    public int initialReserveAmmo = -1; // Ammo granted when acquiring this weapon. -1 uses the default reserve calculation.
+
     [Header("Recarga")]
     [Min(1)] public int tamanoCargador = 10;     // Balas que caben en el cargador
     [Min(0f)] public float tiempoRecarga = 1.2f; // Segundos que tarda en recargar (tecla R). Si recarga de 1 en 1, es lo que tarda cada bala
@@ -35,7 +42,7 @@ public class CardWeapon : CardItem
     public bool municionInfinita = false;        // Si está activado, recarga sin gastar balas de reserva
 
     [Header("Weapon Type")]
-    public WeaponType weaponType = WeaponType.Pistol;
+    public WeaponType weaponType = WeaponType.Gunny;
 
     [Header("Projectiles")]
     //Num of projectiles

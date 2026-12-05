@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc74c503614322a93aa2236f14580984, type: 3}
+  m_Name: Card_Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::CardWeapon
+  cardName: Cannon
+  cardDesc: Fires one cannonball and reloads after each shot.
+  cardSprite: {fileID: 0}
+  cardValue: 10
+  cardAmmoBase: 2
+  bulletPrefab: {fileID: 7321786511380070533, guid: 83fdf857f0553fd4a946a79ede63b09d, type: 3}
+  damage: 20
+  initialReserveAmmo: -1
+  tamanoCargador: 1
+  tiempoRecarga: 0.2
+  recargaUnoAUno: 0
+  tipoMunicion: 4
+  municionInfinita: 1
+  weaponType: 4
+  projectilesPerShot: 1
+  baseSpreadAngle: 0
+  spreadAngle: 0
+  shootSound: {fileID: 0}

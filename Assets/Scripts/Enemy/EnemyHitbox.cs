@@ -38,6 +38,12 @@ public class EnemyHitbox : MonoBehaviour
         // Si lo que ha entrado no es una bala (suelo, jugador...), lo ignoramos
         if (bullet == null) return;
 
+        // Explosive projectiles handle their own area damage.
+        if (bullet is Bullet_Explode explosiveBullet)
+        {
+            explosiveBullet.HandleImpact(bullet.transform.position);
+            return;
+        }
         OnHit(bullet.gameObject, bullet.Damage);
     }
 

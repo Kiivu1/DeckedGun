@@ -68,7 +68,10 @@ public class InventoryCard : MonoBehaviour
     void AnadirMunicionDeArma(CardWeapon arma)
     {
         if (arma == null || arma.municionInfinita) return;
-        AnadirMunicion(arma.tipoMunicion, arma.tamanoCargador * CardInst.RecargasIniciales);
+
+        int reserveAmmo = arma.initialReserveAmmo >= 0 ? arma.initialReserveAmmo : arma.tamanoCargador * CardInst.RecargasIniciales;
+
+        AnadirMunicion(arma.tipoMunicion, reserveAmmo);
     }
 
     // Se puede recargar si al cargador le falta alguna bala y hay balas de su tipo (o son infinitas)

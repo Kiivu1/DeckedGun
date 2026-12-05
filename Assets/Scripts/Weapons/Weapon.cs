@@ -18,10 +18,17 @@ public abstract class Weapon : MonoBehaviour
         return weaponData.damage;
     }
 
-    public void SetVisible(bool visible)
+    public void SetVisible(bool visible) 
     {
         if(weaponModel != null && weaponModel.activeSelf != visible)
             weaponModel.SetActive(visible);
+    }
+
+    public void ResetSpread()
+    {
+        lastShootTime = float.NegativeInfinity;
+        currentSpread = 0f;
+        lastShotData = null;
     }
 
     public virtual bool Shoot(
@@ -88,14 +95,14 @@ public abstract class Weapon : MonoBehaviour
         Quaternion aimRotation = Quaternion.LookRotation(aimDirection);
 
         // Update the current spread based on the time since the last shot
-        bool isRapidShot = lastShotData == weaponData && (Time.time - lastShootTime) <= rapidShotWindow;
+        bool isRapidShot = lastShotData == weaponData && Time.time - lastShootTime <= rapidShotWindow;
 
         float shotSpread = isRapidShot ? Mathf.Min(currentSpread + spreadPerShot, weaponData.spreadAngle) : 0f;
 
         float totalSpread = weaponData.baseSpreadAngle + shotSpread;
 
         float spreadRadius = Mathf.Tan(totalSpread * Mathf.Deg2Rad);
-
+        
         // Calculate the number of projectiles to shoot based on the weapon data
         int projectileCount = Mathf.Max(1, weaponData.projectilesPerShot);
 

@@ -12,15 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc74c503614322a93aa2236f14580984, type: 3}
   m_Name: CardNormal
   m_EditorClassIdentifier: Assembly-CSharp::CardWeapon
-  cardName: Common Gun
+  cardName: CommonGun
   cardDesc: You neverending card.
   cardSprite: {fileID: 0}
   cardValue: 50
   cardAmmoBase: 10
   bulletPrefab: {fileID: 7321786511380070533, guid: e7e3ef7198caafd03b494fbfa9d64979, type: 3}
   damage: 10
+  initialReserveAmmo: -1
   tamanoCargador: 10
   tiempoRecarga: 1.2
+  recargaUnoAUno: 0
   tipoMunicion: 0
   municionInfinita: 0
-  spreadAngle: 1
+  weaponType: 0
+  projectilesPerShot: 1
+  baseSpreadAngle: 0
+  spreadAngle: 0
+  shootSound: {fileID: 0}

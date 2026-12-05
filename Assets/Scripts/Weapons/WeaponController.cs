@@ -22,11 +22,10 @@ public class WeaponController : MonoBehaviour
     // Spread added by each consecutive rapid shot, in degrees.
     [SerializeField, Min(0f)] private float spreadPerShot = 0.5f;
 
-    [Header("Weapon Models")]
-    [SerializeField] private GameObject pistolModel;
-    [SerializeField] private GameObject shotgunModel;
-
     private float nextShotTime;
+    
+    // Track the selected card instance, including duplicate weapon cards.
+    private CardInst previousCard;
 
     // Finds the weapon component that matches the selected card's weapon type.
     private Weapon GetWeaponComponent(WeaponType weaponType)
@@ -56,22 +55,33 @@ public class WeaponController : MonoBehaviour
             TryShoot();
     }
 
-    void UpdateWeaponModel(){
-        CardWeapon weapon = inventory != null ? inventory.GetCurrentWeapon(): null;
+    private void UpdateWeaponModel()
+    {
+        // Find the component associated with the selected card.
+        CardWeapon weaponData = inventory != null ? inventory.GetCurrentWeapon() : null;
 
-        bool showPistol = weapon != null && weapon.weaponType == WeaponType.Pistol;
+        Weapon selectedWeapon = weaponData != null ? GetWeapon(weaponData.weaponType) : null;
 
-        bool showShotgun = weapon != null && weapon.weaponType == WeaponType.Shotgun;
+        CardInst currentCard = inventory != null ? inventory.GetCurrentCard() : null;
 
-        // Only change visibility when necessary.
-        if (pistolModel != null && pistolModel.activeSelf != showPistol)
+        if (currentCard != previousCard)
         {
-            pistolModel.SetActive(showPistol);
+            // Reset the spread when switching to a different card.
+            if (selectedWeapon != null)
+                selectedWeapon.ResetSpread();
+
+            previousCard = currentCard;
         }
 
-        if (shotgunModel != null && shotgunModel.activeSelf != showShotgun)
+        if (weapons == null) return;
+
+        // Show only the selected weapon's model.
+        foreach (Weapon weapon in weapons)
         {
-            shotgunModel.SetActive(showShotgun);
+            if (weapon != null)
+            {
+                weapon.SetVisible(weapon == selectedWeapon);
+            }
         }
     }
 
