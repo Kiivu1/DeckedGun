@@ -61,14 +61,20 @@ public class WaveManager : MonoBehaviour
 
     void Start()
     {
-        // Aviso una sola vez por punto mal colocado, en vez de en cada intento de spawn
+        // Si el mapa aún se está cargando (bloqueado), se comprueba al cambiar los spawns
+        if (bloqueos == 0) AvisarSpawnsFueraDelNavMesh();
+
+        StartCoroutine(WaveLoop());
+    }
+
+    // Aviso una sola vez por punto mal colocado, en vez de en cada intento de spawn
+    void AvisarSpawnsFueraDelNavMesh()
+    {
         foreach (Transform point in spawnPoints)
         {
             if (point != null && SnapToNavMesh(point.position) == null)
                 Debug.LogWarning($"{point.name} no está sobre el NavMesh: no aparecerán enemigos ahí");
         }
-
-        StartCoroutine(WaveLoop());
     }
 
     void OnDestroy()
@@ -85,6 +91,7 @@ public class WaveManager : MonoBehaviour
     IEnumerator WaveLoop()
     {
         yield return new WaitForSeconds(config.timeBeforeFirstWave);
+        yield return new WaitUntil(() => bloqueos == 0); // Por ejemplo, mientras se carga el primer mapa
 
         int waveNumber = 1;
         while (true)
@@ -95,9 +102,29 @@ public class WaveManager : MonoBehaviour
             Debug.Log($"Oleada {waveNumber} completada");
             OnWaveCompleted?.Invoke(waveNumber);
 
+            // Si alguien ha pedido esperar (por ejemplo, el selector de mapas), no sigue hasta que lo libere
+            yield return new WaitUntil(() => bloqueos == 0);
+
             yield return new WaitForSeconds(config.timeBetweenWaves);
             waveNumber++;
         }
+    }
+
+    // ---------- Para el selector de mapas ----------
+
+    private int bloqueos; // Cuántos sistemas están pidiendo que no empiece la siguiente oleada
+
+    // Mientras haya algún bloqueo, la siguiente oleada no empieza (se llama dentro de OnWaveCompleted)
+    public void BloquearSiguienteOleada() => bloqueos++;
+    public void DesbloquearSiguienteOleada() => bloqueos = Mathf.Max(0, bloqueos - 1);
+
+    // Cambia los puntos donde aparecen los enemigos (al cambiar de mapa)
+    public void CambiarPuntosDeSpawn(Transform[] puntos)
+    {
+        if (puntos == null || puntos.Length == 0) return;
+
+        spawnPoints = puntos;
+        AvisarSpawnsFueraDelNavMesh();
     }
 
     // Prepara la oleada: calcula su total y crea la cola
