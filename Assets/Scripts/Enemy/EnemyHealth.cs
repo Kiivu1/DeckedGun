@@ -17,6 +17,9 @@ public class EnemyHealth : MonoBehaviour
     // Se lanza al morir. Lo usará el gestor de oleadas para contar las bajas
     public event Action<EnemyHealth> OnDeath;
 
+    // Event triggered when the enemy takes damage.
+    public event Action OnDamaged;
+
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
 
@@ -27,6 +30,13 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+
+        // Notify the hitbox when the enemy loses health.
+        if (amount > 0f)
+        {
+            OnDamaged?.Invoke();
+        }
+        
         if (isDead) return;
 
         currentHealth -= amount;

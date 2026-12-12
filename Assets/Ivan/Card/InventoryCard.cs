@@ -78,6 +78,12 @@ public class InventoryCard : MonoBehaviour
     public bool PuedeRecargar(CardInst carta)
     {
         if (carta == null || carta.weapon == null || carta.CargadorLleno) return false;
+
+        if (carta.weapon.weaponType == WeaponType.Boomerang)
+        {
+            return false;
+        }
+
         return carta.weapon.municionInfinita || GetMunicion(carta.weapon.tipoMunicion) > 0;
     }
 
@@ -281,6 +287,12 @@ public class InventoryCard : MonoBehaviour
         if (Recargando) CancelarRecarga();
 
         actual.currAmmo = Mathf.Max(0, actual.currAmmo - 1);
+
+        // The boomerang must return before recovering its ammo.
+        if (actual.weapon.weaponType == WeaponType.Boomerang)
+        {
+            return;
+        }
 
         if (actual.CargadorVacio)
         {

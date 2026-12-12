@@ -7,7 +7,8 @@ public enum WeaponType
     Gun,        //3 DMG
     Revolver,   //5 DMG
     Shotgun,    //THE SHOTGUN
-    Cannon     //20 DMG
+    Cannon,     //20 DMG
+    Boomerang  //2 DMG PIRCING
 }
 
 // Tipo de munición. Las armas con el mismo tipo comparten las balas de reserva
@@ -18,7 +19,8 @@ public enum TipoMunicion
     Gun,
     Revolver,
     Cartuchos,
-    Cannonball
+    Cannonball,
+    Boomerang
 }
 
 [CreateAssetMenu(fileName = "CardWeapon", menuName = "Cards/Item/Weapon")]

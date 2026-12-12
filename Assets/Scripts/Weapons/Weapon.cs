@@ -13,6 +13,9 @@ public abstract class Weapon : MonoBehaviour
     private float currentSpread;
     private CardWeapon lastShotData;
 
+    // Reference to the boomerang currently in the air.
+    private Bullet_Boomerang activeBoomerang;
+
     protected virtual float GetProjectileDamage(CardWeapon weaponData, int projectileCount)
     {
         return weaponData.damage;
@@ -38,10 +41,18 @@ public abstract class Weapon : MonoBehaviour
         float aimDistance,
         LayerMask aimMask,
         float rapidShotWindow,
-        float spreadPerShot)
+        float spreadPerShot,
+        CardInst firingCard )
     {
 
         if(weaponData == null || weaponData.bulletPrefab == null) return false;
+
+        //Prevent shooting another boomerang while one is active.
+        if (Type == WeaponType.Boomerang)
+        {
+            if (activeBoomerang != null)
+                return false;
+        }
 
         if(shootPoint == null){
             Debug.LogWarning("Shoot point is not assigned for weapon: " + gameObject.name, this);
@@ -124,9 +135,17 @@ public abstract class Weapon : MonoBehaviour
             );
 
             BulletParent bulletParent = bulletObject.GetComponentInParent<BulletParent>();
+
             if(bulletParent != null)
             {
                 bulletParent.Damage = projectileDamage;
+                
+                // Remember the active boomerang and its original card.
+                if (bulletParent is Bullet_Boomerang boomerang)
+                {
+                    activeBoomerang = boomerang;
+                    boomerang.Initialize(shootPoint, firingCard);
+                }
             }
             else
             {
