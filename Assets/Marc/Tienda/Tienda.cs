@@ -37,7 +37,6 @@ public class Tienda : MonoBehaviour
     private Monedero monedero;
     private InventoryCard inventario;
     private PlayerMovement movimiento;
-    private Camara camara;
 
     private bool abierta = false;
 
@@ -82,7 +81,8 @@ public class Tienda : MonoBehaviour
 
     void Update()
     {
-        if (abierta && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        // Esc (o Start en el mando) cierra la tienda. Acción System/Pause en Assets/InputSystem_Actions.inputactions
+        if (abierta && GameInput.Pause.WasPressedThisFrame())
         {
             Cerrar();
         }
@@ -98,7 +98,6 @@ public class Tienda : MonoBehaviour
         if (jugador == null) return;
 
         movimiento = jugador;
-        camara = jugador.GetComponentInChildren<Camara>();
         inventario = jugador.GetComponentInChildren<InventoryCard>();
         monedero = jugador.GetComponent<Monedero>();
         if (monedero == null) monedero = jugador.gameObject.AddComponent<Monedero>();
@@ -130,10 +129,8 @@ public class Tienda : MonoBehaviour
         textoMensaje.text = "";
         ActualizarUI();
 
-        // Bloquea moverse, mirar y disparar mientras se compra
-        if (movimiento != null) movimiento.enabled = false;
-        if (camara != null) camara.enabled = false;
-        if (inventario != null) inventario.enabled = false;
+        // Bloquea moverse, mirar y disparar mientras se compra (Esc sigue funcionando para cerrar)
+        GameInput.Block(this);
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -149,9 +146,7 @@ public class Tienda : MonoBehaviour
         if (panel != null) panel.SetActive(false);
         AudioManager.Play(AudioManager.Sounds.shopClose);
 
-        if (movimiento != null) movimiento.enabled = true;
-        if (camara != null) camara.enabled = true;
-        if (inventario != null) inventario.enabled = true;
+        GameInput.Unblock(this);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;

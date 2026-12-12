@@ -47,11 +47,12 @@ public class WeaponController : MonoBehaviour
         // Keep the visible model synchronized with the selected weapon.
         UpdateWeaponModel();
 
-        // La tienda desactiva InventoryCard, incluso si no pausa el juego.
-        if (inventory == null || !inventory.isActiveAndEnabled || Time.timeScale == 0f)
+        // Con un menú abierto (tienda, ajustes) el jugador está bloqueado y no dispara.
+        if (inventory == null || !inventory.isActiveAndEnabled || GameInput.PlayerBlocked || Time.timeScale == 0f)
             return;
 
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        // Controles en Assets/InputSystem_Actions.inputactions (acción Player/Attack)
+        if (GameInput.Attack.WasPressedThisFrame())
             TryShoot();
     }
 

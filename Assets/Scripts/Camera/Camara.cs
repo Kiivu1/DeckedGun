@@ -3,22 +3,15 @@ using UnityEngine.InputSystem;
 
 public class Camara : MonoBehaviour
 {
+    [Tooltip("Sensibilidad del ratón")]
     public float sensitivity = 0.1f;
 
-    public InputAction lookAction;
+    [Tooltip("Velocidad de giro con el stick derecho del mando, en grados por segundo")]
+    public float gamepadSpeed = 180f;
+
     public Transform playerBody;
 
     private float xRotation = 0f;
-
-    private void OnEnable()
-    {
-        lookAction.Enable();
-    }
-
-    private void Disable()
-    {
-        lookAction.Disable();
-    }
 
     void Start()
     {
@@ -29,17 +22,20 @@ public class Camara : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Vector2 look = lookAction.ReadValue<Vector2>();
+        // Controles en Assets/InputSystem_Actions.inputactions (acción Player/Look)
+        Vector2 look = GameInput.Look.ReadValue<Vector2>();
 
-        float mouseX = look.x * sensitivity;
-        float mouseY = look.y * sensitivity;
+        // El ratón da cuánto se ha movido en este frame; el stick del mando, hacia dónde se inclina (-1 a 1),
+        // así que se convierte en grados por segundo para que no dependa de los FPS
+        bool fromGamepad = GameInput.Look.activeControl?.device is Gamepad;
+        Vector2 turn = fromGamepad ? look * gamepadSpeed * Time.deltaTime : look * sensitivity;
 
-        xRotation -= mouseY;
+        xRotation -= turn.y;
 
         xRotation = Mathf.Clamp(xRotation, -90, 90);
 
         transform.localRotation = Quaternion.Euler(xRotation, 0, 0);
 
-        playerBody.Rotate(Vector3.up * mouseX);
+        playerBody.Rotate(Vector3.up * turn.x);
     }
 }
