@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // Plataforma tienda: al subirte encima se abre una pantalla con las cartas en venta.
@@ -44,6 +45,7 @@ public class Tienda : MonoBehaviour
     private GameObject panel;
     private TMP_Text textoMonedas;
     private TMP_Text textoMensaje;
+    private Button botonCerrar;
     private readonly List<(CardWeapon carta, Button boton)> casillas = new List<(CardWeapon, Button)>();
     private readonly List<(PaqueteMunicion paquete, Button boton)> casillasMunicion = new List<(PaqueteMunicion, Button)>();
 
@@ -85,7 +87,30 @@ public class Tienda : MonoBehaviour
         if (abierta && GameInput.Pause.WasPressedThisFrame())
         {
             Cerrar();
+            return;
         }
+
+        // El mando navega desde el botón seleccionado. Si se pierde (al comprar un arma su casilla
+        // desaparece, o un clic en el fondo), se vuelve a seleccionar el botón de cerrar
+        if (abierta)
+        {
+            GameObject sel = EventSystem.current.currentSelectedGameObject;
+            if (sel == null || !sel.activeInHierarchy) SeleccionarCerrar();
+        }
+    }
+
+    void SeleccionarCerrar()
+    {
+        EventSystem.current.SetSelectedGameObject(botonCerrar.gameObject);
+    }
+
+    // La UI necesita un EventSystem para recibir el mando y los clics. Si la escena no tiene, se crea uno
+    static void AsegurarEventSystem()
+    {
+        if (EventSystem.current != null) return;
+
+        GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        EventSystem.current = eventSystem.GetComponent<EventSystem>();
     }
 
     // Al subirse a la plataforma se abre la tienda
@@ -136,6 +161,9 @@ public class Tienda : MonoBehaviour
         Cursor.visible = true;
 
         if (pausarJuego) Time.timeScale = 0f;
+
+        AsegurarEventSystem();
+        SeleccionarCerrar();
     }
 
     void Cerrar()
@@ -147,6 +175,8 @@ public class Tienda : MonoBehaviour
         AudioManager.Play(AudioManager.Sounds.shopClose);
 
         GameInput.Unblock(this);
+
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -287,7 +317,8 @@ public class Tienda : MonoBehaviour
         rtCerrar.anchorMin = rtCerrar.anchorMax = rtCerrar.pivot = new Vector2(1f, 1f);
         rtCerrar.anchoredPosition = new Vector2(-20, -20);
         rtCerrar.sizeDelta = new Vector2(60, 60);
-        cerrar.AddComponent<Button>().onClick.AddListener(Cerrar);
+        botonCerrar = cerrar.AddComponent<Button>();
+        botonCerrar.onClick.AddListener(Cerrar);
         TMP_Text textoX = CrearTexto(cerrar.transform, "X", 36);
         Estirar(textoX.rectTransform);
         textoX.raycastTarget = false;
@@ -320,7 +351,7 @@ public class Tienda : MonoBehaviour
         rtMensaje.anchoredPosition = new Vector2(0, 50);
         rtMensaje.sizeDelta = new Vector2(900, 50);
 
-        TMP_Text ayuda = CrearTexto(ventana.transform, "Pulsa una casilla para comprar  ·  Esc para cerrar", 22);
+        TMP_Text ayuda = CrearTexto(ventana.transform, "Pulsa una casilla (o A en el mando) para comprar  ·  Esc / Start para cerrar", 22);
         ayuda.color = new Color(1f, 1f, 1f, 0.5f);
         RectTransform rtAyuda = ayuda.rectTransform;
         rtAyuda.anchorMin = rtAyuda.anchorMax = rtAyuda.pivot = new Vector2(0.5f, 0f);
@@ -380,6 +411,8 @@ public class Tienda : MonoBehaviour
         texto.raycastTarget = false;
         return boton;
     }
+
+
 
     GameObject CrearImagen(string nombre, Transform padre, Color color)
     {
