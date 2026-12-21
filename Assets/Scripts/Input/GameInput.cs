@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 //
 // Mapas de acciones:
 //  - Player: moverse, mirar, disparar, apuntar, saltar, correr, recargar y cambiar de arma.
-//  - System: Pause (Esc / Start). Siempre activo, aunque el jugador esté bloqueado.
+//  - System: Pause (Esc / Start) y GodMode (F1 / Select). Siempre activo, aunque el jugador esté bloqueado.
 //
 // Uso:
 //     Vector2 dir = GameInput.Move.ReadValue<Vector2>();
@@ -35,8 +35,9 @@ public static class GameInput
 
     // ---------- Mapa System ----------
     public static InputAction Pause => Get(ref pause, "System/Pause");          // Esc / Start
+    public static InputAction GodMode => Get(ref godMode, "System/GodMode");    // F1 / Select: activa o quita la invencibilidad
 
-    private static InputAction move, look, attack, aim, jump, sprint, reload, selectWeapon, nextWeapon, previousWeapon, pause;
+    private static InputAction move, look, attack, aim, jump, sprint, reload, selectWeapon, nextWeapon, previousWeapon, pause, godMode;
 
     // Quién está bloqueando al jugador ahora mismo (la tienda, el menú de ajustes...).
     // El jugador recupera los controles cuando ya no queda ninguno
@@ -100,7 +101,7 @@ public static class GameInput
     static void ResetState()
     {
         blockers.Clear();
-        move = look = attack = aim = jump = sprint = reload = selectWeapon = nextWeapon = previousWeapon = pause = null;
+        move = look = attack = aim = jump = sprint = reload = selectWeapon = nextWeapon = previousWeapon = pause = godMode = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
