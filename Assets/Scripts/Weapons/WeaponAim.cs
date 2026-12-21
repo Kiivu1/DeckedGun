@@ -25,13 +25,14 @@ public class WeaponAim : MonoBehaviour
 
     void Update()
     {
-        if (inventory == null || !inventory.isActiveAndEnabled || Time.timeScale == 0f)
+        if (inventory == null || !inventory.isActiveAndEnabled || GameInput.PlayerBlocked || Time.timeScale == 0f)
         {
             RestorePose();
             return;
         }
 
-        bool aiming = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        // Controles en Assets/InputSystem_Actions.inputactions (acción Player/Aim)
+        bool aiming = GameInput.Aim.IsPressed();
         float blend = 1f - Mathf.Exp(-transitionSpeed * Time.deltaTime);
 
         transform.localPosition = Vector3.Lerp(

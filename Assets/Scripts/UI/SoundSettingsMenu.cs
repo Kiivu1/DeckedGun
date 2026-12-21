@@ -59,7 +59,6 @@ public class SoundSettingsMenu : MonoBehaviour
     private float previousTimeScale = 1f;
     private CursorLockMode previousLockState;
     private bool previousCursorVisible;
-    private readonly List<Behaviour> disabledControls = new List<Behaviour>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void CreateInstance()
@@ -88,7 +87,8 @@ public class SoundSettingsMenu : MonoBehaviour
 
     void Update()
     {
-        if (!openWithEscape || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+        // Esc (o Start en el mando): acción System/Pause en Assets/InputSystem_Actions.inputactions
+        if (!openWithEscape || !GameInput.Pause.WasPressedThisFrame()) return;
 
         if (isOpen) Close();
         else if (!IsShopOpen()) Open();
@@ -128,7 +128,7 @@ public class SoundSettingsMenu : MonoBehaviour
         {
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
-            DisablePlayerControls();
+            GameInput.Block(this); // Sin esto el jugador seguiría girando la cámara o cambiando de arma con el menú abierto
         }
 
         // Selecciona el primer slider para poder usar el menú también con teclado
@@ -150,40 +150,12 @@ public class SoundSettingsMenu : MonoBehaviour
         if (pauseGame)
         {
             Time.timeScale = previousTimeScale;
-            RestorePlayerControls();
+            GameInput.Unblock(this);
         }
 
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         AudioManager.Play(AudioManager.Sounds.shopClose);
         OnClosed?.Invoke();
-    }
-
-    // Igual que la tienda: sin esto el jugador seguiría girando la cámara o cambiando de arma con el menú abierto
-    void DisablePlayerControls()
-    {
-        disabledControls.Clear();
-        DisableAll<PlayerMovement>();
-        DisableAll<Camara>();
-        DisableAll<InventoryCard>();
-    }
-
-    void DisableAll<T>() where T : Behaviour
-    {
-        foreach (T control in FindObjectsByType<T>(FindObjectsSortMode.None))
-        {
-            if (!control.enabled) continue;
-            control.enabled = false;
-            disabledControls.Add(control);
-        }
-    }
-
-    void RestorePlayerControls()
-    {
-        foreach (Behaviour control in disabledControls)
-        {
-            if (control != null) control.enabled = true; // Puede haberse destruido si cambió la escena
-        }
-        disabledControls.Clear();
     }
 
     static bool IsShopOpen()

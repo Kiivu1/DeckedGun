@@ -10,10 +10,6 @@ public class PlayerMovement : MonoBehaviour
     public float jumpForce = 1f;
     public float gravity = -15f;
 
-    public InputAction moveAction;
-    public InputAction sprintAction;
-    public InputAction jumpAction;
-
     [Header("Sounds")]
     public float stepDistance = 2.2f;           // Metres walked between footsteps (sprinting makes them faster)
     public float minAirTimeForLanding = 0.25f;  // Shorter falls (small bumps, slopes) do not play the landing sound
@@ -29,27 +25,14 @@ public class PlayerMovement : MonoBehaviour
         controller = GetComponent<CharacterController>();
     }
 
-    private void OnEnable()
-    {
-        moveAction.Enable();
-        sprintAction.Enable();
-        jumpAction.Enable();
-    }
-
-    private void OnDisable()
-    {
-        moveAction.Disable();
-        sprintAction.Disable();
-        jumpAction.Disable();
-    }
-
     void Update()
     {
 
-        Vector2 input = moveAction.ReadValue<Vector2>();
+        // Controles en Assets/InputSystem_Actions.inputactions (acciones Player/Move, Sprint y Jump)
+        Vector2 input = GameInput.Move.ReadValue<Vector2>();
 
         float currentVelocity = velocity;
-        if (sprintAction.IsPressed())
+        if (GameInput.Sprint.IsPressed())
         {
             currentVelocity *= sprintMultiplier; // Double the speed when sprinting
         }
@@ -60,7 +43,7 @@ public class PlayerMovement : MonoBehaviour
         {
             verticalVelocity = -2f; // Small negative value to keep the player grounded
         }
-        if (controller.isGrounded && jumpAction.WasPressedThisFrame())
+        if (controller.isGrounded && GameInput.Jump.WasPressedThisFrame())
         {
             verticalVelocity = Mathf.Sqrt(jumpForce * -2f * gravity);
             AudioManager.Play(AudioManager.Sounds.playerJump);
