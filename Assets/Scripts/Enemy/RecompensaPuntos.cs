@@ -23,6 +23,8 @@ public class RecompensaPuntos : MonoBehaviour
 
     void DarPuntos(EnemyHealth enemigo)
     {
+        if (!enabled) return; // Desactivado: esta baja no da puntos (por ejemplo, la prensa de La Imprenta)
+
         // Busca al jugador por su tag, igual que el resto de scripts de enemigos
         GameObject jugador = GameObject.FindGameObjectWithTag("Player");
         if (jugador == null) return;

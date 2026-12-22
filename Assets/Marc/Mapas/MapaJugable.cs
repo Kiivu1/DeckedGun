@@ -7,6 +7,9 @@ public class MapaJugable : MonoBehaviour
     public Transform puntoInicio;     // Dónde aparece el jugador al entrar en el mapa
     public Transform[] puntosSpawn;   // Desde dónde salen los enemigos en este mapa
 
+    [Tooltip("Mapa con techo: los voladores respetan paredes, techos y puertas en vez de pasar por encima de todo")]
+    public bool esInterior = false;
+
     void OnDrawGizmos()
     {
         if (puntoInicio != null)

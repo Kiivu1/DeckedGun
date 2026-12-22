@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // Cada mapa es su propia escena. Esta escena (la principal) tiene el jugador, las oleadas y la interfaz,
 // y el mapa se carga encima (carga aditiva). Así el jugador no se destruye y conserva armas, balas y monedas.
 //
-// Al acabar cada ronda enseña cartas de mapa para elegir dónde se juega la siguiente:
+// Cada mapa se juega varias rondas seguidas (los bonus, solo una). Al terminarlas enseña cartas para elegir el siguiente:
 // 3 mapas normales al azar y, además, las cartas bonus que tenga el jugador (compradas en la tienda).
 // Al elegir, descarga el mapa actual, carga el nuevo, lleva al jugador a su inicio y cambia los spawns.
 // Va en un objeto de la escena principal (GestorMapas). La interfaz se crea sola por código.
@@ -21,12 +21,15 @@ public class SelectorMapas : MonoBehaviour
 
     [Header("Opciones")]
     [Min(1)] public int cartasAElegir = 3;
+    [Min(1)] public int rondasPorMapa = 5;  // Rondas seguidas en un mapa normal antes de elegir otro
+    [Min(1)] public int rondasPorBonus = 1; // Rondas seguidas en un mapa bonus
     public float esperaTrasRonda = 1.5f; // Segundos (reales) antes de enseñar las cartas, para ver el aviso de ronda
 
     private WaveManager oleadas;
     private GameObject jugador;
     private string escenaActual;
     private CardMapa cartaActual;
+    private int rondasEnMapa; // Rondas completadas en el mapa actual
 
     private GameObject panel;
     private Transform filaCartas;
@@ -58,6 +61,10 @@ public class SelectorMapas : MonoBehaviour
 
     void AlAcabarRonda(int ronda)
     {
+        rondasEnMapa++;
+        int limite = mapasBonus.Contains(cartaActual) ? rondasPorBonus : rondasPorMapa;
+        if (rondasEnMapa < limite) return; // Se sigue en el mismo mapa
+
         oleadas.BloquearSiguienteOleada(); // La siguiente oleada espera a que elijas mapa
         StartCoroutine(AbrirTrasEspera());
     }
@@ -131,9 +138,13 @@ public class SelectorMapas : MonoBehaviour
             if (vieja.isLoaded) yield return SceneManager.UnloadSceneAsync(vieja);
         }
 
+        // Antes de cargarlo, para que el mapa ya lea el nivel nuevo
+        if (!mapasBonus.Contains(carta) && jugador != null) ProgresoMapas.DelJugador(jugador).EntrarEnMapaNormal();
+
         yield return SceneManager.LoadSceneAsync(carta.escena, LoadSceneMode.Additive);
         escenaActual = carta.escena;
         cartaActual = carta;
+        rondasEnMapa = 0;
 
         MapaJugable mapa = BuscarMapa(SceneManager.GetSceneByName(carta.escena));
         if (mapa == null)

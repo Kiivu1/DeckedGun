@@ -22,7 +22,7 @@ MonoBehaviour:
     weight: 0.4
     fromWave: 1
     spawnHeight: 0
-  firstWaveEnemies: 10
+  firstWaveEnemies: 15
   enemiesPerWave: 5
   maxTotalEnemies: 0
   maxAlive: 20

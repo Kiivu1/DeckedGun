@@ -19,6 +19,15 @@ public class Tienda : MonoBehaviour
         [Min(0)] public int precio = 20;
     }
 
+    // Una mejora temporal que se vende en la tienda
+    [System.Serializable]
+    public class BuffEnVenta
+    {
+        public TipoBuff tipo;
+        [Min(0)] public int precio = 50;
+        [Min(1f)] public float segundos = 150f;
+    }
+
     [Header("Productos")]
     public List<CardWeapon> productos = new List<CardWeapon>(); // El precio de cada carta es su cardValue. Las armas que ya tienes no salen
 
@@ -30,6 +39,16 @@ public class Tienda : MonoBehaviour
     };
 
     public List<CardMapa> cartasBonus = new List<CardMapa>(); // Cartas de mapa bonus (se guardan y se usan al elegir mapa)
+
+    // El doble de monedas no se vende: solo toca en la tragaperras
+    public List<BuffEnVenta> buffs = new List<BuffEnVenta>()
+    {
+        new BuffEnVenta { tipo = TipoBuff.Velocidad,      precio = 40 },
+        new BuffEnVenta { tipo = TipoBuff.Regeneracion,   precio = 50 },
+        new BuffEnVenta { tipo = TipoBuff.CargadorLleno,  precio = 60 },
+    };
+
+    [Min(0)] public int extraBuffPorMapa = 10; // Lo que sube el precio de cada buff por cada mapa superado
 
     [Header("Opciones")]
     public bool pausarJuego = true;      // Congela el juego (enemigos incluidos) mientras la tienda está abierta
@@ -50,6 +69,8 @@ public class Tienda : MonoBehaviour
     private readonly List<(CardWeapon carta, Button boton)> casillas = new List<(CardWeapon, Button)>();
     private readonly List<(PaqueteMunicion paquete, Button boton)> casillasMunicion = new List<(PaqueteMunicion, Button)>();
     private readonly List<(CardMapa carta, Button boton)> casillasBonus = new List<(CardMapa, Button)>();
+
+    private readonly List<(BuffEnVenta buff, Button boton)> casillasBuffs = new List<(BuffEnVenta, Button)>();
 
     public bool EstaAbierta => abierta;
 
@@ -228,6 +249,38 @@ public class Tienda : MonoBehaviour
         ActualizarUI();
     }
 
+    // Empieza a contar al comprarlo (con la tienda abierta el juego está en pausa y no gasta tiempo)
+    void ComprarBuff(BuffEnVenta buff)
+    {
+        if (monedero == null || BuffActivo(buff.tipo)) return;
+
+        if (monedero.Gastar(PrecioBuff(buff)))
+        {
+            BuffsJugador.Del(monedero.gameObject).Dar(buff.tipo, buff.segundos);
+            textoMensaje.text = $"{BuffsJugador.Nombre(buff.tipo)} durante {BuffsJugador.Tiempo(buff.segundos)}";
+            AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
+        }
+        else
+        {
+            textoMensaje.text = "No tienes suficientes monedas";
+            AudioManager.Play(AudioManager.Sounds.purchaseFail);
+        }
+
+        ActualizarUI();
+    }
+
+    int PrecioBuff(BuffEnVenta buff)
+    {
+        int nivel = ProgresoMapas.NivelDe(monedero != null ? monedero.gameObject : null);
+        return buff.precio + extraBuffPorMapa * (nivel - 1);
+    }
+
+    bool BuffActivo(TipoBuff tipo)
+    {
+        BuffsJugador buffsJugador = monedero != null ? monedero.GetComponent<BuffsJugador>() : null;
+        return buffsJugador != null && buffsJugador.Activo(tipo);
+    }
+
     // ¿El jugador ya tiene esta arma en el inventario?
     bool YaLaTiene(CardWeapon carta)
     {
@@ -235,7 +288,7 @@ public class Tienda : MonoBehaviour
 
         foreach (CardInst c in inventario.Mazo)
         {
-            if (c != null && c.weapon == carta) return true;
+            if (c != null && Reimpresion.Original(c.weapon) == carta) return true;
         }
         return false;
     }
@@ -261,6 +314,14 @@ public class Tienda : MonoBehaviour
         foreach (var (carta, boton) in casillasBonus)
         {
             boton.interactable = monedas >= carta.cardValue;
+        }
+
+        // El que ya está en marcha no se puede volver a comprar hasta que acabe
+        foreach (var (buff, boton) in casillasBuffs)
+        {
+            bool activo = BuffActivo(buff.tipo);
+            boton.interactable = !activo && monedas >= PrecioBuff(buff);
+            boton.GetComponentInChildren<TMP_Text>().text = TextoBuff(buff, activo);
         }
     }
 
@@ -348,7 +409,7 @@ public class Tienda : MonoBehaviour
         }
 
         // Sección de cartas de mapa bonus
-        TMP_Text tituloBonus = CrearTexto(ventana.transform, "CARTAS BONUS", 30);
+        TMP_Text tituloBonus = CrearTexto(ventana.transform, "CARTAS BONUS Y BUFFS", 30);
         tituloBonus.fontStyle = FontStyles.Bold;
         tituloBonus.color = new Color(1f, 0.84f, 0.29f);
         Colocar(tituloBonus.rectTransform, new Vector2(0, -585), new Vector2(600, 40));
@@ -357,6 +418,10 @@ public class Tienda : MonoBehaviour
         foreach (CardMapa carta in cartasBonus)
         {
             if (carta != null) CrearCasillaBonus(carta, rejillaBonus);
+        }
+        foreach (BuffEnVenta buff in buffs)
+        {
+            if (buff != null) CrearCasillaBuff(buff, rejillaBonus);
         }
 
         textoMensaje = CrearTexto(ventana.transform, "", 30);
@@ -425,6 +490,22 @@ public class Tienda : MonoBehaviour
         boton.onClick.AddListener(() => ComprarBonus(carta));
 
         casillasBonus.Add((carta, boton));
+    }
+
+    // Una casilla de buff: nombre, qué hace, cuánto dura y precio
+    void CrearCasillaBuff(BuffEnVenta buff, Transform padre)
+    {
+        Button boton = CrearBotonCasilla(buff.tipo.ToString(), padre, TextoBuff(buff, false));
+        boton.onClick.AddListener(() => ComprarBuff(buff));
+
+        casillasBuffs.Add((buff, boton));
+    }
+
+    string TextoBuff(BuffEnVenta buff, bool activo)
+    {
+        return $"<b>{BuffsJugador.Nombre(buff.tipo)}</b>\n" +
+            $"<size=18>{BuffsJugador.Descripcion(buff.tipo)}\nDura {BuffsJugador.Tiempo(buff.segundos)}</size>\n" +
+            $"<color=#FFD54A><b>{(activo ? "Ya activo" : $"{PrecioBuff(buff)} monedas")}</b></color>";
     }
 
     Button CrearBotonCasilla(string nombre, Transform padre, string contenido)

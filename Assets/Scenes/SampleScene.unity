@@ -843,8 +843,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06762f82869a1ec41aafa66ed88ea9a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectorMapas
-  mapaInicial: {fileID: 11400000, guid: 47215d971e6b00d47bfee263113beeb3, type: 2}
+  mapaInicial: {fileID: 11400000, guid: 4bdfa68b5ef35ff4cafbe828db7a504b, type: 2}
   mapas:
+  - {fileID: 11400000, guid: 4bdfa68b5ef35ff4cafbe828db7a504b, type: 2}
   - {fileID: 11400000, guid: 47215d971e6b00d47bfee263113beeb3, type: 2}
   - {fileID: 11400000, guid: acbc89def96d98b4f8234bdf4a7ce929, type: 2}
   - {fileID: 11400000, guid: dff10db5f1c0a304c90c4d3637acb8dc, type: 2}
