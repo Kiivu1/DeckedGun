@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Máquina tragaperras: se paga con E y puede dar monedas, un buff temporal, el cañón o nada.
 // El cañón solo se consigue aquí. Cuando ya se tiene, los tres tréboles pagan un premio de monedas.
@@ -128,10 +127,10 @@ public class Tragaperras : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) Jugar();
+        if (GameInput.Interact.WasPressedThisFrame()) Jugar();
 
         if (Time.time < finMensaje) aviso.text = mensaje;
-        else aviso.text = Girando ? "" : $"Pulsa <b>E</b> para jugar · <color=#FFE354><b>{Apuesta} monedas</b></color>";
+        else aviso.text = Girando ? "" : $"Pulsa <b>{GameInput.InteractKey}</b> para jugar · <color=#FFE354><b>{Apuesta} monedas</b></color>";
     }
 
     bool Cerca()

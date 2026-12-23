@@ -1140,7 +1140,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cae7005a8d5b23b4ebadddca198c5662, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monedero
-  monedasIniciales: 25
+  monedasIniciales: 100
   puntosPorPago: 20
   monedasPorPago: 5
   extraPorMapa: 1
