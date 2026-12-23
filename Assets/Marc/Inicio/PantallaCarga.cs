@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -10,7 +9,7 @@ using UnityEngine.Video;
 // (en la escena del juego, cuando también ha cargado el mapa). Uso: PantallaCarga.Cargar("SampleScene")
 // También puede tapar otro trabajo, como el cambio de mapa: PantallaCarga.Tapar(corrutina)
 // Si se le da un vídeo, espera quieto en el primer fotograma mientras carga y se ve entero después, para que no vaya a tirones.
-// Se puede saltar con Intro.
+// Se puede saltar con Intro o Start (acción System/Skip de GameInput).
 public class PantallaCarga : MonoBehaviour
 {
     private const float Fundido = 0.25f;
@@ -152,7 +151,7 @@ public class PantallaCarga : MonoBehaviour
     }
 
     // Ni clic ni Espacio: se puede llegar disparando o saltando y se quitaría sin querer
-    static bool QuiereSaltar() => Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
+    static bool QuiereSaltar() => GameInput.Skip.WasPressedThisFrame();
 
     IEnumerator Quitar()
     {
@@ -193,7 +192,7 @@ public class PantallaCarga : MonoBehaviour
         consejo.color = Interfaz.Amarillo;
         if (video == null) return;
 
-        TMP_Text saltar = Interfaz.Texto(canvas.transform, "Intro para saltar", 24f, new Vector2(790f, -505f), new Vector2(300f, 40f), TextAlignmentOptions.Right);
+        TMP_Text saltar = Interfaz.Texto(canvas.transform, $"{GameInput.SkipKey} para saltar", 24f, new Vector2(790f, -505f), new Vector2(300f, 40f), TextAlignmentOptions.Right);
         saltar.color = Interfaz.Suave;
     }
 

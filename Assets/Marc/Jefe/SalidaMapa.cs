@@ -101,7 +101,7 @@ public class SalidaMapa : MonoBehaviour
 
     public string TextoPuerta()
     {
-        if (SePuedeAbrir) return "Pulsa <b>E</b> para usar la llave";
+        if (SePuedeAbrir) return $"Pulsa <b>{GameInput.InteractKey}</b> para usar la llave";
         return TieneLlave ? "Acaba la ronda antes de salir" : "Cerrada. La llave la tiene el jefe de la última ronda";
     }
 }

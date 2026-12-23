@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Mapa dividido en zonas con puertas. Va en la raíz del mapa, junto a MapaJugable.
 //  - Con E se abre la puerta más cercana (si hay monedas), se da la energía en el interruptor, se activa la prensa, se mejora un arma en la reimpresión,
@@ -103,7 +102,7 @@ public class ZonasMapa : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) Usar();
+        if (GameInput.Interact.WasPressedThisFrame()) Usar();
 
         if (Time.time >= siguienteSpawns)
         {
@@ -488,16 +487,16 @@ public class ZonasMapa : MonoBehaviour
 
     string TextoAviso()
     {
-        if (InterruptorCerca()) return "Pulsa <b>E</b> para dar la energía";
+        if (InterruptorCerca()) return $"Pulsa <b>{GameInput.InteractKey}</b> para dar la energía";
 
         LuzSala luzCerca = LuzCerca();
-        if (luzCerca != null) return $"Pulsa <b>E</b> para encender la luz de {luzCerca.nombre}";
+        if (luzCerca != null) return $"Pulsa <b>{GameInput.InteractKey}</b> para encender la luz de {luzCerca.nombre}";
 
         if (PalancaCerca())
         {
             if (prensa.EnMarcha) return "Prensa en marcha";
             if (!prensa.Lista) return $"Prensa recargando: {Mathf.CeilToInt(prensa.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para activar la Prensa · <color=#FFE354><b>{prensa.precio} monedas</b></color>";
+            return $"Pulsa <b>{GameInput.InteractKey}</b> para activar la Prensa · <color=#FFE354><b>{prensa.precio} monedas</b></color>";
         }
 
         if (ReimpresionCerca())
@@ -506,7 +505,7 @@ public class ZonasMapa : MonoBehaviour
             if (carta == null || carta.weapon == null) return "";
             if (reimpresion.EnMarcha) return "Reimprimiendo...";
             if (Reimpresion.EstaReimpresa(carta.weapon)) return $"{carta.weapon.cardName} ya está reimpresa";
-            return $"Pulsa <b>E</b> para reimprimir {carta.weapon.cardName}: daño x{reimpresion.multiplicador:0.#} · <color=#FFE354><b>{reimpresion.precio} monedas</b></color>";
+            return $"Pulsa <b>{GameInput.InteractKey}</b> para reimprimir {carta.weapon.cardName}: daño x{reimpresion.multiplicador:0.#} · <color=#FFE354><b>{reimpresion.precio} monedas</b></color>";
         }
 
         if (PalancaAnilloCerca())
@@ -514,26 +513,26 @@ public class ZonasMapa : MonoBehaviour
             if (!HayEnergia) return TextoSinEnergia(null);
             if (anillo.EnMarcha) return "Anillo en marcha";
             if (!anillo.Listo) return $"Anillo recargando: {Mathf.CeilToInt(anillo.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para girar el anillo · <color=#FFE354><b>{anillo.precio} monedas</b></color>";
+            return $"Pulsa <b>{GameInput.InteractKey}</b> para girar el anillo · <color=#FFE354><b>{anillo.precio} monedas</b></color>";
         }
 
         if (CajaFuerteCerca())
         {
-            if (cajaFuerte.Abierta) return "Pulsa <b>E</b> para vaciar la caja fuerte";
+            if (cajaFuerte.Abierta) return $"Pulsa <b>{GameInput.InteractKey}</b> para vaciar la caja fuerte";
             if (!cajaFuerte.Estrenada) return HayEnergia ? "Acciona la palanca del anillo para abrirla" : TextoSinEnergia(null);
             int faltan = cajaFuerte.GirosQueFaltan;
             return faltan == 1 ? "Se abre en 1 giro del anillo" : $"Se abre en {faltan} giros del anillo";
         }
 
         CuatroAses.As cartaCerca = AsCerca();
-        if (cartaCerca != null) return $"Pulsa <b>E</b> para coger el {cartaCerca.nombre}";
+        if (cartaCerca != null) return $"Pulsa <b>{GameInput.InteractKey}</b> para coger el {cartaCerca.nombre}";
 
         if (RuletaCerca())
         {
-            if (!HayEnergia) return ases != null && ases.Recogidos == ases.ases.Length ? "Pulsa <b>E</b> para colocar los cuatro ases" : TextoSinEnergia(null);
+            if (!HayEnergia) return ases != null && ases.Recogidos == ases.ases.Length ? $"Pulsa <b>{GameInput.InteractKey}</b> para colocar los cuatro ases" : TextoSinEnergia(null);
             if (ruleta.EnMarcha) return "No va más...";
             if (!ruleta.Lista) return $"Ruleta recargando: {Mathf.CeilToInt(ruleta.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para girar la ruleta · <color=#FFE354><b>{ruleta.precio} monedas</b></color>";
+            return $"Pulsa <b>{GameInput.InteractKey}</b> para girar la ruleta · <color=#FFE354><b>{ruleta.precio} monedas</b></color>";
         }
 
         if (SalidaCerca()) return salida.TextoPuerta();
@@ -541,12 +540,12 @@ public class ZonasMapa : MonoBehaviour
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return "";
         if (puerta.necesitaEnergia) return TextoSinEnergia(puerta);
-        if (!puerta.Comprada) return $"Pulsa <b>E</b> para abrir · <color=#FFE354><b>{puerta.precio} monedas</b></color>";
+        if (!puerta.Comprada) return $"Pulsa <b>{GameInput.InteractKey}</b> para abrir · <color=#FFE354><b>{puerta.precio} monedas</b></color>";
         if (puerta.EnMovimiento) return "";
-        if (puerta.Rota) return $"Pulsa <b>E</b> para arreglar la puerta · <color=#FFE354><b>{puerta.precioArreglo} monedas</b></color>";
+        if (puerta.Rota) return $"Pulsa <b>{GameInput.InteractKey}</b> para arreglar la puerta · <color=#FFE354><b>{puerta.precioArreglo} monedas</b></color>";
 
         string estado = puerta.Vida < puerta.vidaMaxima ? $" · Puerta al {Mathf.CeilToInt(100f * puerta.Vida / puerta.vidaMaxima)} %" : "";
-        return (puerta.Abierta ? "Pulsa <b>E</b> para cerrar" : "Pulsa <b>E</b> para abrir") + estado;
+        return (puerta.Abierta ? $"Pulsa <b>{GameInput.InteractKey}</b> para cerrar" : $"Pulsa <b>{GameInput.InteractKey}</b> para abrir") + estado;
     }
 
     void Avisar(string texto, float segundos = 2f)
