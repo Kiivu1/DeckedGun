@@ -28,6 +28,9 @@ public class SelectorMapas : MonoBehaviour
     [Min(1)] public int rondasPorBonus = 1; // Rondas seguidas en un mapa bonus
     public float esperaTrasRonda = 1.5f; // Segundos (reales) antes de enseñar las cartas, para ver el aviso de ronda
 
+    [Tooltip("Uno por cada cambio de mapa, en este orden y vuelta a empezar. Si está vacío, sale la pantalla de carga normal")]
+    public VideoCarga[] videosCarga;
+
     [Tooltip("Para probar: con la K se pasa al siguiente mapa de la lista en cualquier momento")]
     public bool saltarConK = true;
 
@@ -117,7 +120,11 @@ public class SelectorMapas : MonoBehaviour
         if (cargando || !MapaTerminado || Siguiente == null || PantallaCarga.Activa) return;
         cargando = true;
         BloquearJugador(true);
-        PantallaCarga.Tapar(CambiarMapa(Siguiente));
+        Cursor.visible = false;
+
+        VideoCarga video = null;
+        if (videosCarga != null && videosCarga.Length > 0) video = videosCarga[(ProgresoMapas.NivelDe(jugador) - 1) % videosCarga.Length];
+        PantallaCarga.Tapar(CambiarMapa(Siguiente), video);
     }
 
     void AlEmpezarRonda(int ronda)
@@ -231,6 +238,9 @@ public class SelectorMapas : MonoBehaviour
             if (oleadas != null) oleadas.CambiarPuntosDeSpawn(mapa.puntosSpawn);
             ColocarJugador(mapa.puntoInicio);
         }
+
+        // El juego sigue en pausa hasta que acaba el vídeo de carga, si lo hay
+        yield return PantallaCarga.VerVideo();
 
         cargando = false;
         AlCambiarMapa?.Invoke();

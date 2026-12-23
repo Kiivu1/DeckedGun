@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// Salida de un mapa: una sala cerrada que solo se abre con la llave del jefe. Al cruzar el paso del fondo se va al mapa siguiente.
+// Salida de un mapa: una sala cerrada que solo se abre con la llave del jefe. Nada más cruzar la puerta se va al mapa siguiente.
 //  - SelectorMapas saca al jefe en la última ronda del mapa.
 //  - Al morir da la llave, que se guarda en ProgresoMapas hasta que se cambia de mapa.
 //  - La puerta se abre con E (lo gestiona ZonasMapa), cuando ya no queda nadie de la ronda.
@@ -15,7 +15,7 @@ public class SalidaMapa : MonoBehaviour
 
     [Header("Sala")]
     public PuertaMapa puerta;             // No va en la lista de ZonasMapa: ni se compra ni se rompe
-    public BoxCollider paso;              // Al entrar en él se cambia de mapa
+    public BoxCollider paso;              // Ocupa toda la sala: al entrar en él se cambia de mapa
     public TMP_Text cartel;               // Dice cuál es el mapa siguiente
 
     [Header("Sonidos (opcional)")]
@@ -58,7 +58,7 @@ public class SalidaMapa : MonoBehaviour
     {
         if (!TieneLlave) return "";
         if (!selector.MapaTerminado) return "Tienes la llave: acaba la ronda para poder salir";
-        return puerta.Abierta ? "Cruza la sala para ir al siguiente mapa" : "Lleva la llave a la puerta dorada";
+        return puerta.Abierta ? "Cruza la puerta para ir al siguiente mapa" : "Lleva la llave a la puerta dorada";
     }
 
     bool DentroDelPaso()

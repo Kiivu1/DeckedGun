@@ -111,7 +111,7 @@ public class AnilloBlindado : MonoBehaviour
         float altura = subida;
         while (altura > 0f || Ocupado())
         {
-            float minimo = Ocupado() ? AlturaLibre : 0f;
+            float minimo = Ocupado() ? Mathf.Min(AlturaLibre, subida) : 0f;
             altura = Mathf.MoveTowards(altura, minimo, subida / tiempoBajar * Time.deltaTime);
             Altura(altura);
             yield return null;

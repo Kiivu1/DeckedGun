@@ -747,8 +747,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29849719a222fdc562b9f02d3da1715d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaloRojo
-  color: {r: 0.9, g: 0.04, b: 0.04, a: 0.32}
+  color: {r: 0.9, g: 0.04, b: 0.04, a: 0.55}
   grosor: 0.03
+  duracion: 0.7
 --- !u!1 &1051091232
 GameObject:
   m_ObjectHideFlags: 0
@@ -869,6 +870,9 @@ MonoBehaviour:
   rondasPorMapa: 5
   rondasPorBonus: 1
   esperaTrasRonda: 1.5
+  videosCarga:
+  - {fileID: 11400000, guid: ed37b78b9f2e9fb42ab70f543515f44e, type: 2}
+  - {fileID: 11400000, guid: 0b5898be1ba9d2a4b8d316bc9e7ab90a, type: 2}
   saltarConK: 1
 --- !u!4 &1156072044
 Transform:

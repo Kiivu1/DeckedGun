@@ -1,15 +1,22 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Halo rojo muy fino alrededor de la pantalla, siempre visible durante la partida. Va por debajo del resto de la interfaz.
+// Halo rojo muy fino alrededor de la pantalla, solo cuando el jugador recibe daño. Va por debajo del resto de la interfaz.
 // La imagen se crea sola por código.
 public class HaloRojo : MonoBehaviour
 {
-    public Color color = new Color(0.9f, 0.04f, 0.04f, 0.32f);
+    public Color color = new Color(0.9f, 0.04f, 0.04f, 0.55f);
     [Tooltip("Cuánto entra en la pantalla, respecto a su altura")]
     [Range(0.01f, 0.3f)] public float grosor = 0.03f;
 
+    [Tooltip("Segundos que tarda en desaparecer después de cada golpe")]
+    [Min(0.05f)] public float duracion = 0.7f;
+
     private Texture2D textura;
+    private RawImage imagen;
+    private PlayerHealth vida;
+    private float vidaAnterior;
+    private float fuerza;                 // 1 justo al recibir el golpe, 0 cuando no se ve
 
     void Awake()
     {
@@ -20,14 +27,37 @@ public class HaloRojo : MonoBehaviour
         canvas.sortingOrder = -10;
 
         textura = CrearTextura();
-        RawImage imagen = new GameObject("Halo", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+        imagen = new GameObject("Halo", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
         imagen.transform.SetParent(lienzo.transform, false);
         imagen.texture = textura;
-        imagen.color = color;
         imagen.raycastTarget = false;
         imagen.rectTransform.anchorMin = Vector2.zero;
         imagen.rectTransform.anchorMax = Vector2.one;
         imagen.rectTransform.offsetMin = imagen.rectTransform.offsetMax = Vector2.zero;
+        Pintar();
+    }
+
+    // En Start: al continuar una partida, GestorPartida pone la vida guardada en su Awake
+    void Start()
+    {
+        GameObject jugador = GameObject.FindGameObjectWithTag("Player");
+        if (jugador != null) vida = jugador.GetComponentInChildren<PlayerHealth>();
+        if (vida != null) vidaAnterior = vida.vidaActual;
+    }
+
+    void Update()
+    {
+        if (vida == null) return;
+        if (vida.vidaActual < vidaAnterior) fuerza = 1f;
+        else fuerza = Mathf.Max(0f, fuerza - Time.deltaTime / duracion);
+        vidaAnterior = vida.vidaActual;
+        Pintar();
+    }
+
+    void Pintar()
+    {
+        imagen.enabled = fuerza > 0f;
+        imagen.color = new Color(color.r, color.g, color.b, color.a * fuerza);
     }
 
     void OnDestroy() => Destroy(textura);
