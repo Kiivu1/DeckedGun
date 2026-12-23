@@ -29,6 +29,9 @@ public class Camara : MonoBehaviour
         // así que se convierte en grados por segundo para que no dependa de los FPS
         bool fromGamepad = GameInput.Look.activeControl?.device is Gamepad;
         Vector2 turn = fromGamepad ? look * gamepadSpeed * Time.deltaTime : look * sensitivity;
+        // Las que elige el jugador en el menú de ajustes: X para girar a los lados, Y para mirar arriba y abajo
+        turn.x *= GameControlSettings.SensitivityX;
+        turn.y *= GameControlSettings.SensitivityY;
 
         xRotation -= turn.y;
 
