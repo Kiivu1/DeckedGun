@@ -105,7 +105,7 @@ public class SoundSettingsMenu : MonoBehaviour
         if (!openWithEscape || !GameInput.Pause.WasPressedThisFrame()) return;
 
         if (isOpen) Close();
-        else if (!IsShopOpen() && !IsLoading()) Open();
+        else if (!IsShopOpen() && !IsLoading() && !PantallaGameOver.Activa) Open();
     }
 
     public static void Open()

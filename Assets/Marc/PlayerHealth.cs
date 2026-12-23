@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PlayerHealth : MonoBehaviour
@@ -132,8 +131,8 @@ public class PlayerHealth : MonoBehaviour
         // El AudioManager sobrevive a la recarga de escena, así que el sonido no se corta
         AudioManager.Play(AudioManager.Sounds.playerDeath);
 
-        // De momento se reinicia la escena. Más adelante, pantalla de Game Over
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        // Cámara lenta y pantalla de Game Over, que deja volver a jugar o ir al menú
+        PantallaGameOver.Mostrar();
     }
 
     // La barra cambia a colorGolpe mientras el jugador es invencible

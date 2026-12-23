@@ -80,7 +80,7 @@ public class SelectorMapas : MonoBehaviour
     void SaltarMapa()
     {
         if (cargando || mapas.Count == 0) return;
-        if (Time.timeScale == 0f) return; // Tienda u otro menú abierto
+        if (Time.timeScale == 0f || PantallaGameOver.Activa) return; // Tienda u otro menú abierto, o el jugador ha muerto
 
         // CambiarMapa la desbloquea al terminar. Con el mapa terminado ya estaba bloqueada
         if (oleadas != null && !MapaTerminado) oleadas.BloquearSiguienteOleada();
