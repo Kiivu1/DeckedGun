@@ -84,11 +84,12 @@ public static class Interfaz
         return boton;
     }
 
-    // El dibujo se multiplica por estos: normal un poco apagado para que se note al pasar por encima
+    // El dibujo se multiplica por estos: normal apagado y, el seleccionado (mando o teclado) o con el ratón encima,
+    // en amarillo, para que se vea claro en qué botón se está
     public static ColorBlock Colores(ColorBlock colores)
     {
-        colores.normalColor = new Color(0.8f, 0.8f, 0.8f);
-        colores.highlightedColor = colores.selectedColor = Color.white;
+        colores.normalColor = new Color(0.6f, 0.6f, 0.6f);
+        colores.highlightedColor = colores.selectedColor = Amarillo;
         colores.pressedColor = new Color(0.6f, 0.6f, 0.6f);
         colores.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.6f);
         return colores;
