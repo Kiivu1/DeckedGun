@@ -91261,6 +91261,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 50aae8e0aa3c116ed876ad33e3e515d9, type: 2}
   - {fileID: 11400000, guid: 634fda965663bf37da8cf02e51058099, type: 2}
   - {fileID: 11400000, guid: c2435034ba52e6bb3b0d25aebe869150, type: 2}
+  - {fileID: 11400000, guid: a7860348f1ab9084aa176fae6b0046ac, type: 2}
   municion:
   - tipo: 1
     balas: 12

@@ -5753,10 +5753,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5300000000000000021, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
-      propertyPath: monedasIniciales
-      value: 20000
-      objectReference: {fileID: 0}
     - target: {fileID: 5701288145509431090, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
       propertyPath: m_BlockingMask.m_Bits
       value: 0
@@ -5767,12 +5763,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6119292891380743666, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
       propertyPath: cardW.Array.size
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 6119292891380743666, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
-      propertyPath: 'cardW.Array.data[2]'
-      value: 
-      objectReference: {fileID: 11400000, guid: a7860348f1ab9084aa176fae6b0046ac, type: 2}
     - target: {fileID: 7625772503558971425, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
       propertyPath: m_AnchorMax.x
       value: 1

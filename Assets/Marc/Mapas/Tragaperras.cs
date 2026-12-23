@@ -27,6 +27,7 @@ public class Tragaperras : MonoBehaviour
     [Range(0f, 100f)] public float sietes = 0.75f;
     [Range(0f, 100f)] public float buff = 5f;         // Tres estrellas
     [Range(0f, 100f)] public float canon = 3f;        // Tres tréboles
+    [Range(0f, 100f)] public float canonRepetido = 0.15f; // Con el cañón ya en la mano. Más alto y la máquina da más de lo que cuesta
 
     [Header("Premios (en el primer mapa)")]
     [Min(0)] public int monedasPareja = 5;
@@ -162,7 +163,7 @@ public class Tragaperras : MonoBehaviour
         if ((n -= sietes) < 0f) return Resultado.Sietes;
         if ((n -= diamantes) < 0f) return Resultado.Diamantes;
         if ((n -= trio) < 0f) return Resultado.Trio;
-        if ((n -= canon) < 0f) return Resultado.Canon;
+        if ((n -= FaltaCanon() ? canon : canonRepetido) < 0f) return Resultado.Canon;
         if ((n -= buff) < 0f) return Resultado.Buff;
         if ((n -= pareja) < 0f) return Resultado.Pareja;
         return Resultado.Nada;

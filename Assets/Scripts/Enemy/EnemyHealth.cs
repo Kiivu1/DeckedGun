@@ -13,6 +13,7 @@ public class EnemyHealth : MonoBehaviour
 
     private float currentHealth;
     private bool isDead; // Evita morir dos veces si llegan varias balas en el mismo frame
+    private float vecesVida = 1f;
 
     // Se lanza al morir. Lo usará el gestor de oleadas para contar las bajas
     public event Action<EnemyHealth> OnDeath;
@@ -26,6 +27,15 @@ public class EnemyHealth : MonoBehaviour
     void Awake()
     {
         currentHealth = maxHealth;
+    }
+
+    // Más vida para los mapas avanzados. La llama EntradasEnemigos al salir el enemigo
+    public void MultiplicarVida(float veces)
+    {
+        float cambio = veces / vecesVida; // Si ya se había llamado, no se acumula
+        vecesVida = veces;
+        maxHealth *= cambio;
+        currentHealth *= cambio;
     }
 
     public void TakeDamage(float amount)

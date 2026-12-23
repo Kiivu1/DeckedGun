@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Para mapas de interior. Va en la raíz del mapa y se ocupa de dos cosas:
+// Para mapas de interior. Va en la raíz del mapa y se ocupa de tres cosas:
 //  - Los enemigos de las oleadas entran por la trampilla más cercana a su punto de spawn, en vez de aparecer de la nada.
 //  - No pueden golpear al jugador a través de una pared o de una puerta cerrada.
-// No cambia WaveManager ni los scripts de los enemigos: solo los enciende y apaga.
+//  - Tienen más vida cuantos más mapas se han superado. Al jefe no le afecta.
 public class EntradasEnemigos : MonoBehaviour
 {
     public Trampilla[] trampillas;
     [Min(0.1f)] public float tiempoSalida = 0.7f;
     [Min(0f)] public float profundidad = 1.3f;     // Metros bajo el suelo desde los que empieza a subir
     public float alturaVoladores = 1.6f;           // Altura a la que salen los voladores, antes de echar a volar
+    [Min(0f)] public float vidaExtraPorMapa = 1f;  // Con 1: el doble en el segundo mapa, el triple en el tercero...
 
     private class Enemigo
     {
@@ -61,6 +62,7 @@ public class EntradasEnemigos : MonoBehaviour
 
             Enemigo nuevo = new Enemigo { vida = vida, ataque = vida.GetComponent<EnemyAttack>() };
             enemigos.Add(nuevo);
+            vida.MultiplicarVida(1f + vidaExtraPorMapa * (ProgresoMapas.NivelDe(jugador.gameObject) - 1));
 
             Trampilla trampilla = MasCercana(vida.transform.position);
             if (trampilla != null) StartCoroutine(Salir(nuevo, trampilla));
