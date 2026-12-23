@@ -3,19 +3,21 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Muestra las monedas del jugador en el HUD, justo debajo de la barra de vida.
-// Va en el Player, junto a Monedero y PlayerHealth. El texto se crea solo por código.
+// Muestra las monedas del jugador en el HUD en una posición explícita del Canvas (1280x960).
+// Va en el Player, junto a Monedero. El texto se crea solo por código.
 [RequireComponent(typeof(Monedero))]
 public class TextoMonedas : MonoBehaviour
 {
+    [Header("HUD en Canvas (1280x960)")]
+    [SerializeField] private Vector2 posicionEnCanvas = new Vector2(-560f, 300f); // (0,0) = centro del Canvas
+    [SerializeField] private Vector2 tamanoCajaTexto = new Vector2(260f, 44f);
     [SerializeField] private float tamanoTexto = 32f;
-    [SerializeField] private float separacion = 6f;     // Hueco entre la barra de vida y el texto
     [SerializeField] private Color color = new Color(1f, 0.84f, 0.29f, 1f); // Dorado
 
     [Header("Aviso +N")]
     [SerializeField] private float duracionAviso = 1.2f; // Segundos que tarda el "+5" en desaparecer
     [SerializeField] private float subidaAviso = 30f;    // Píxeles que sube mientras desaparece
-    [SerializeField] private Vector2 posicionAvisoMira = new Vector2(30f, 25f); // Dónde sale el "+N" de la mira, respecto al centro de la pantalla
+    [SerializeField] private Vector2 posicionAvisoMira = new Vector2(-530f, 25f); // Respecto al centro de la pantalla
     [SerializeField] private float tamanoAvisoMira = 36f;
 
     private Monedero monedero;
@@ -46,7 +48,7 @@ public class TextoMonedas : MonoBehaviour
     {
         if (texto == null) return;
 
-        texto.text = $"Monedas: {monedas}";
+        texto.text = $"{monedas}";
 
         // Si se han ganado monedas (no al gastarlas en la tienda), sale un "+N" al lado
         int ganadas = monedas - monedasAntes;
@@ -55,12 +57,22 @@ public class TextoMonedas : MonoBehaviour
         {
             // Uno al lado del contador...
             RectTransform rtTexto = texto.rectTransform;
-            StartCoroutine(MostrarAviso(ganadas, texto.transform.parent, rtTexto.anchorMin, rtTexto.pivot,
-                rtTexto.anchoredPosition + new Vector2(texto.preferredWidth + 15f, 0f), tamanoTexto));
+            StartCoroutine(MostrarAviso(
+                ganadas,
+                texto.transform.parent,
+                rtTexto.anchorMin,
+                rtTexto.pivot,
+                rtTexto.anchoredPosition + new Vector2(texto.preferredWidth + 15f, 0f),
+                tamanoTexto));
 
             // ...y otro junto a la mira, en el centro de la pantalla, para que se vea mientras apuntas
-            StartCoroutine(MostrarAviso(ganadas, canvasCentro, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f),
-                posicionAvisoMira, tamanoAvisoMira));
+            StartCoroutine(MostrarAviso(
+                ganadas,
+                canvasCentro,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 0.5f),
+                posicionAvisoMira,
+                tamanoAvisoMira));
         }
     }
 
@@ -81,7 +93,7 @@ public class TextoMonedas : MonoBehaviour
         RectTransform rt = aviso.rectTransform;
         rt.anchorMin = rt.anchorMax = ancla;
         rt.pivot = pivote;
-        rt.sizeDelta = new Vector2(150, tamano + 10f);
+        rt.sizeDelta = new Vector2(150f, tamano + 10f);
         rt.anchoredPosition = inicio;
 
         // Tiempo sin escalar, para que funcione aunque el juego esté en pausa
@@ -108,43 +120,52 @@ public class TextoMonedas : MonoBehaviour
 
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.referenceResolution = new Vector2(1280f, 960f);
         scaler.matchWidthOrHeight = 0.5f;
 
         canvasCentro = canvasGO.transform;
     }
 
-    // Crea el texto en el mismo Canvas que la barra de vida, pegado a su esquina de abajo a la izquierda
+    // Crea el texto en una posición explícita del Canvas (1280x960)
     void CrearTexto()
     {
-        PlayerHealth vida = GetComponent<PlayerHealth>();
-        Slider barra = vida != null ? vida.barraDeVida : null;
-        if (barra == null)
+        Transform padreCanvas = ResolverPadreCanvas();
+        if (padreCanvas == null)
         {
-            Debug.LogWarning($"{name}: no se encuentra la barra de vida, no se mostrarán las monedas.");
+            Debug.LogWarning($"{name}: no se encuentra ningún Canvas, no se mostrarán las monedas.");
             return;
         }
 
-        RectTransform rtBarra = barra.GetComponent<RectTransform>();
-
         GameObject go = new GameObject("TextoMonedas", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(rtBarra.parent, false);
+        go.transform.SetParent(padreCanvas, false);
 
         texto = go.GetComponent<TextMeshProUGUI>();
         texto.fontSize = tamanoTexto;
         texto.fontStyle = FontStyles.Bold;
         texto.color = color;
-        texto.alignment = TextAlignmentOptions.TopLeft;
+        texto.alignment = TextAlignmentOptions.MidlineLeft;
         texto.raycastTarget = false;
 
-        // Mismos anclajes que la barra, y colocado en su esquina inferior izquierda
         RectTransform rt = texto.rectTransform;
-        rt.anchorMin = rtBarra.anchorMin;
-        rt.anchorMax = rtBarra.anchorMax;
-        rt.pivot = new Vector2(0f, 1f);
-        rt.sizeDelta = new Vector2(rtBarra.sizeDelta.x, tamanoTexto + 10f);
-        rt.anchoredPosition = rtBarra.anchoredPosition + new Vector2(
-            -rtBarra.sizeDelta.x * rtBarra.pivot.x,
-            -rtBarra.sizeDelta.y * rtBarra.pivot.y - separacion);
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.sizeDelta = tamanoCajaTexto;
+        rt.anchoredPosition = posicionEnCanvas;
+    }
+
+    private Transform ResolverPadreCanvas()
+    {
+        PlayerHealth vida = GetComponent<PlayerHealth>();
+        Slider barra = vida != null ? vida.barraDeVida : null;
+        if (barra != null)
+        {
+            Canvas canvasBarra = barra.GetComponentInParent<Canvas>();
+            if (canvasBarra != null) return canvasBarra.transform;
+            return barra.transform.parent;
+        }
+
+        Canvas canvasEscena = FindFirstObjectByType<Canvas>();
+        return canvasEscena != null ? canvasEscena.transform : null;
     }
 }

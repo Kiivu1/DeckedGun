@@ -14,6 +14,12 @@ public class Bullet_Boomerang : BulletParent
     [Header("Piercing")]
     [SerializeField] private int pierceCount = 3;
 
+    [Header("Model")]
+    [SerializeField] private float spedSpin = 720f;
+    [SerializeField] private Transform modelSpinTransform;
+    private Vector3 spinAxis = Vector3.up;
+
+
     private Transform returnTarget;
     private CardInst firingCard;
     private Vector3 outboundDirection;
@@ -103,6 +109,8 @@ public class Bullet_Boomerang : BulletParent
             );
         }
 
+        SpinBullet(remainingTime);
+
         // Recover the boomerang when it reaches the player.
         if ((targetPosition - transform.position).sqrMagnitude
             <= catchDistance * catchDistance)
@@ -142,5 +150,10 @@ public class Bullet_Boomerang : BulletParent
 
         // Allow enemies to be hit again during the return.
         enemiesHit.Clear();
+    }
+
+    private void SpinBullet(float dt){
+        if(modelSpinTransform == null || dt <= 0f){  return;}
+        modelSpinTransform.Rotate(spinAxis, spedSpin*dt, Space.Self);
     }
 }

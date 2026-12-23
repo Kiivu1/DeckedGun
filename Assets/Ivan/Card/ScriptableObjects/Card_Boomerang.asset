@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc74c503614322a93aa2236f14580984, type: 3}
   m_Name: Card_Boomerang
   m_EditorClassIdentifier: Assembly-CSharp::CardWeapon
-  cardName: CommonGun
-  cardDesc: You neverending card.
-  cardSprite: {fileID: 0}
-  cardValue: 50
+  cardName: Scissors
+  cardDesc: Say helllo to my- oh wait its gone... oh hey its back
+  cardSprite: {fileID: 21300000, guid: db6bbf1c2b889fca8b7e1b6a58f737a1, type: 3}
+  cardValue: 100
   cardAmmoBase: 1
   bulletPrefab: {fileID: 7321786511380070533, guid: 584201bfd584824418353021093f5f70, type: 3}
   damage: 10
