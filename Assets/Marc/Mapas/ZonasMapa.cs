@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // Mapa dividido en zonas con puertas. Va en la raíz del mapa, junto a MapaJugable.
 //  - Con E se abre la puerta más cercana (si hay monedas), se da la energía en el interruptor, se activa la prensa, se mejora un arma en la reimpresión,
-//    se gira el anillo o se vacía la caja fuerte.
+//    se gira el anillo, se vacía la caja fuerte, se recogen los ases o se hace girar la ruleta.
 //  - Las puertas compradas se cierran y se abren gratis, y si los enemigos las rompen se arreglan pagando.
 //  - Si el mapa tiene luces por salas, cada una se enciende en su interruptor y abre las puertas que tenga asignadas.
 //    Con todas encendidas hay energía.
@@ -53,6 +53,8 @@ public class ZonasMapa : MonoBehaviour
     public Reimpresion reimpresion;           // Máquina que mejora armas. Vacío si el mapa no tiene
     public AnilloBlindado anillo;             // Tapa una salida distinta en cada giro. Vacío si el mapa no tiene
     public CajaFuerte cajaFuerte;             // Vacío si el mapa no tiene
+    public CuatroAses ases;                   // En lugar del interruptor, si la energía se da colocándolos en la ruleta
+    public Ruleta ruleta;                     // Vacío si el mapa no tiene
     [Min(0f)] public float distanciaUso = 2.5f; // A cuántos metros se puede usar una puerta o el interruptor
 
     [Header("Sonidos (opcional)")]
@@ -89,6 +91,7 @@ public class ZonasMapa : MonoBehaviour
         CrearAviso();
         RecuperarProgreso();
         mapa.puntosSpawn = SpawnsAccesibles();
+        if (ruleta != null) ruleta.AlTerminar += texto => Avisar(texto, 4f);
     }
 
     void Update()
@@ -155,6 +158,22 @@ public class ZonasMapa : MonoBehaviour
             return;
         }
 
+        CuatroAses.As carta = AsCerca();
+        if (carta != null)
+        {
+            ases.Recoger(carta);
+            if (progreso != null) progreso.Guardar(Clave(carta.nombre));
+            int n = ases.Recogidos;
+            Avisar(n == ases.ases.Length ? "Ya tienes los cuatro ases: llévalos a la ruleta" : $"Tienes el {carta.nombre} ({n} de {ases.ases.Length})");
+            return;
+        }
+
+        if (RuletaCerca())
+        {
+            UsarRuleta();
+            return;
+        }
+
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return;
 
@@ -202,6 +221,25 @@ public class ZonasMapa : MonoBehaviour
             anillo.Activado = true;
             if (progreso != null) progreso.Guardar(Clave("palanca"));
             anillo.Girar();
+        }
+    }
+
+    void UsarRuleta()
+    {
+        if (HayEnergia)
+        {
+            if (ruleta.Lista && Pagar(ruleta.precio)) ruleta.Girar();
+        }
+        else if (ases != null && ases.Recogidos == ases.ases.Length)
+        {
+            ases.Colocar();
+            DarEnergia();
+            Avisar("Los cuatro ases en la mesa: la ruleta funciona y la sala VIP está abierta", 4f);
+        }
+        else
+        {
+            Avisar(TextoSinEnergia(null));
+            AudioManager.Play(AudioManager.Sounds.purchaseFail);
         }
     }
 
@@ -297,6 +335,11 @@ public class ZonasMapa : MonoBehaviour
         if (progreso == null) return;
 
         HayEnergia = progreso.Tiene(Clave("energia"));
+        if (ases != null)
+        {
+            foreach (CuatroAses.As carta in ases.ases) if (progreso.Tiene(Clave(carta.nombre))) ases.Recoger(carta, true);
+            if (HayEnergia) ases.Colocar();
+        }
         if (anillo != null) anillo.Activado = progreso.Tiene(Clave("palanca"));
         if (cajaFuerte != null && progreso.Tiene(Clave("caja fuerte"))) cajaFuerte.Estrenar();
         foreach (PuertaMapa puerta in puertas)
@@ -387,6 +430,18 @@ public class ZonasMapa : MonoBehaviour
 
     bool CajaFuerteCerca() => cajaFuerte != null && Distancia(cajaFuerte.GetComponent<Collider>()) <= distanciaUso;
 
+    CuatroAses.As AsCerca()
+    {
+        if (ases == null) return null;
+        foreach (CuatroAses.As carta in ases.ases)
+        {
+            if (!carta.recogido && Distancia(carta.pedestal) <= distanciaUso) return carta;
+        }
+        return null;
+    }
+
+    bool RuletaCerca() => ruleta != null && Distancia(ruleta.GetComponent<Collider>()) <= distanciaUso;
+
     PuertaMapa PuertaCerca()
     {
         PuertaMapa mejor = null;
@@ -413,6 +468,7 @@ public class ZonasMapa : MonoBehaviour
     // Qué falta para que funcione: esa puerta o, si es null, la palanca del anillo
     string TextoSinEnergia(PuertaMapa puerta)
     {
+        if (ases != null) return $"Reúne los cuatro ases y llévalos a la ruleta ({ases.Recogidos} de {ases.ases.Length})";
         if (luces.Count == 0) return "Necesita energía";
         foreach (LuzSala luz in luces)
         {
@@ -460,6 +516,17 @@ public class ZonasMapa : MonoBehaviour
             return faltan == 1 ? "Se abre en 1 giro del anillo" : $"Se abre en {faltan} giros del anillo";
         }
 
+        CuatroAses.As cartaCerca = AsCerca();
+        if (cartaCerca != null) return $"Pulsa <b>E</b> para coger el {cartaCerca.nombre}";
+
+        if (RuletaCerca())
+        {
+            if (!HayEnergia) return ases != null && ases.Recogidos == ases.ases.Length ? "Pulsa <b>E</b> para colocar los cuatro ases" : TextoSinEnergia(null);
+            if (ruleta.EnMarcha) return "No va más...";
+            if (!ruleta.Lista) return $"Ruleta recargando: {Mathf.CeilToInt(ruleta.SegundosRecarga)} s";
+            return $"Pulsa <b>E</b> para girar la ruleta · <color=#FFD54A><b>{ruleta.precio} monedas</b></color>";
+        }
+
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return "";
         if (puerta.necesitaEnergia) return TextoSinEnergia(puerta);
@@ -471,10 +538,10 @@ public class ZonasMapa : MonoBehaviour
         return (puerta.Abierta ? "Pulsa <b>E</b> para cerrar" : "Pulsa <b>E</b> para abrir") + estado;
     }
 
-    void Avisar(string texto)
+    void Avisar(string texto, float segundos = 2f)
     {
         mensaje = texto;
-        finMensaje = Time.time + 2f;
+        finMensaje = Time.time + segundos;
     }
 
     void CrearAviso()
@@ -504,6 +571,6 @@ public class ZonasMapa : MonoBehaviour
         RectTransform rt = aviso.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(0f, -140f);
-        rt.sizeDelta = new Vector2(1000f, 60f);
+        rt.sizeDelta = new Vector2(1500f, 60f);
     }
 }
