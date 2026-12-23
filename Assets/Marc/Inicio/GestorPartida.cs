@@ -198,8 +198,8 @@ public class GestorPartida : MonoBehaviour
     void CrearBotonSalir()
     {
         Canvas canvas = Interfaz.Lienzo("SalirCanvas", transform, 210);
-        string texto = datos != null ? "Guardar y salir al menú" : "Salir al menú";
-        Button boton = Interfaz.Boton(canvas.transform, texto, Interfaz.Rojo, new Vector2(0f, -385f), new Vector2(480f, 70f), 32f);
+        string texto = datos != null ? "GUARDAR Y SALIR" : "SALIR AL MENÚ";
+        Button boton = Interfaz.Boton(canvas.transform, texto, EstiloMenus.Actual.botonRojo, new Vector2(-20f, -424f), new Vector2(620f, 96f), 32f);
         boton.onClick.AddListener(Salir);
         botonSalir = canvas.gameObject;
     }

@@ -39,8 +39,6 @@ public class Tienda : MonoBehaviour
         new PaqueteMunicion { tipo = TipoMunicion.Cartuchos, balas = 5,  precio = 25 },
     };
 
-    public List<CardMapa> cartasBonus = new List<CardMapa>(); // Cartas de mapa bonus (se guardan y se usan al elegir mapa)
-
     // El doble de monedas no se vende: solo toca en la tragaperras
     public List<BuffEnVenta> buffs = new List<BuffEnVenta>()
     {
@@ -69,9 +67,7 @@ public class Tienda : MonoBehaviour
     private Button botonCerrar;
     private readonly List<(CardWeapon carta, Button boton)> casillas = new List<(CardWeapon, Button)>();
     private readonly List<(PaqueteMunicion paquete, Button boton)> casillasMunicion = new List<(PaqueteMunicion, Button)>();
-    private readonly List<(CardMapa carta, Button boton)> casillasBonus = new List<(CardMapa, Button)>();
-
-    private readonly List<(BuffEnVenta buff, Button boton)> casillasBuffs = new List<(BuffEnVenta, Button)>();
+    private readonly List<(BuffEnVenta buff, Button boton, TMP_Text precio)> casillasBuffs = new List<(BuffEnVenta, Button, TMP_Text)>();
 
     public bool EstaAbierta => abierta;
 
@@ -254,26 +250,6 @@ public class Tienda : MonoBehaviour
         ActualizarUI();
     }
 
-    // Compra una carta de mapa bonus: se guarda en el jugador y se usa al elegir el siguiente mapa
-    void ComprarBonus(CardMapa carta)
-    {
-        if (monedero == null) return;
-
-        if (monedero.Gastar(carta.cardValue))
-        {
-            CartasBonus.DelJugador(monedero.gameObject).Anadir(carta);
-            textoMensaje.text = $"Has comprado la carta {carta.cardName}. Úsala al elegir el siguiente mapa";
-            AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
-        }
-        else
-        {
-            textoMensaje.text = "No tienes suficientes monedas";
-            AudioManager.Play(AudioManager.Sounds.purchaseFail);
-        }
-
-        ActualizarUI();
-    }
-
     // Empieza a contar al comprarlo (con la tienda abierta el juego está en pausa y no gasta tiempo)
     void ComprarBuff(BuffEnVenta buff)
     {
@@ -336,17 +312,12 @@ public class Tienda : MonoBehaviour
             boton.interactable = monedas >= paquete.precio;
         }
 
-        foreach (var (carta, boton) in casillasBonus)
-        {
-            boton.interactable = monedas >= carta.cardValue;
-        }
-
         // El que ya está en marcha no se puede volver a comprar hasta que acabe
-        foreach (var (buff, boton) in casillasBuffs)
+        foreach (var (buff, boton, precio) in casillasBuffs)
         {
             bool activo = BuffActivo(buff.tipo);
             boton.interactable = !activo && monedas >= PrecioBuff(buff);
-            boton.GetComponentInChildren<TMP_Text>().text = TextoBuff(buff, activo);
+            precio.text = activo ? "Ya activo" : TextoPrecio(PrecioBuff(buff));
         }
     }
 
@@ -372,51 +343,22 @@ public class Tienda : MonoBehaviour
 
     void CrearUI()
     {
-        GameObject canvasGO = new GameObject("TiendaCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGO.transform.SetParent(transform, false);
+        Canvas canvas = Interfaz.Lienzo("TiendaCanvas", transform, 100); // Por encima del HUD
+        panel = Interfaz.Imagen(canvas.transform, "Tienda", Interfaz.Velo, Vector2.zero, Vector2.zero).gameObject;
+        Interfaz.Estirar((RectTransform)panel.transform);
+        Interfaz.Imagen(panel.transform, "Fondo", new Color(0.06f, 0.04f, 0.2f, 0.85f), Vector2.zero, new Vector2(1326f, 976f));
+        Transform ventana = Interfaz.Marco(panel.transform, "Ventana", Vector2.zero, new Vector2(1420f, 1070f), 1.6f).transform;
 
-        Canvas canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100; // Por encima del HUD
+        Titulo(ventana, "TIENDA", 76f, 52f);
+        textoMonedas = Titulo(ventana, "", 36f, 142f);
+        textoMonedas.color = Interfaz.Amarillo;
 
-        CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        // Fondo oscuro de toda la pantalla
-        panel = CrearImagen("Tienda", canvasGO.transform, new Color(0f, 0f, 0f, 0.6f));
-        Estirar(panel.GetComponent<RectTransform>());
-
-        // Ventana central
-        GameObject ventana = CrearImagen("Ventana", panel.transform, new Color(0.1f, 0.1f, 0.13f, 0.97f));
-        RectTransform rtVentana = ventana.GetComponent<RectTransform>();
-        rtVentana.sizeDelta = new Vector2(1200, 960);
-
-        TMP_Text titulo = CrearTexto(ventana.transform, "TIENDA", 56);
-        titulo.fontStyle = FontStyles.Bold;
-        Colocar(titulo.rectTransform, new Vector2(0, -30), new Vector2(600, 80));
-
-        textoMonedas = CrearTexto(ventana.transform, "", 34);
-        Colocar(textoMonedas.rectTransform, new Vector2(0, -110), new Vector2(600, 50));
-
-        // Botón X para cerrar, arriba a la derecha
-        GameObject cerrar = CrearImagen("Cerrar", ventana.transform, new Color(0.6f, 0.15f, 0.15f, 1f));
-        RectTransform rtCerrar = cerrar.GetComponent<RectTransform>();
-        rtCerrar.anchorMin = rtCerrar.anchorMax = rtCerrar.pivot = new Vector2(1f, 1f);
-        rtCerrar.anchoredPosition = new Vector2(-20, -20);
-        rtCerrar.sizeDelta = new Vector2(60, 60);
-        botonCerrar = cerrar.AddComponent<Button>();
+        botonCerrar = Interfaz.Boton(ventana, "CERRAR", EstiloMenus.Actual.botonRojo, new Vector2(-490f, 430f), new Vector2(300f, 88f), 32f);
         botonCerrar.onClick.AddListener(Cerrar);
-        TMP_Text textoX = CrearTexto(cerrar.transform, "X", 36);
-        Estirar(textoX.rectTransform);
-        textoX.raycastTarget = false;
 
         // Sección de armas
-        TMP_Text tituloArmas = CrearTexto(ventana.transform, "ARMAS", 30);
-        tituloArmas.fontStyle = FontStyles.Bold;
-        Colocar(tituloArmas.rectTransform, new Vector2(0, -160), new Vector2(600, 40));
-        Transform rejillaArmas = CrearRejilla(ventana.transform, -200, 190);
+        Titulo(ventana, "ARMAS", 32f, 196f);
+        Transform rejillaArmas = CrearRejilla(ventana, 242f, 190f);
 
         foreach (CardWeapon carta in productos)
         {
@@ -424,59 +366,48 @@ public class Tienda : MonoBehaviour
         }
 
         // Sección de munición
-        TMP_Text tituloMunicion = CrearTexto(ventana.transform, "MUNICIÓN", 30);
-        tituloMunicion.fontStyle = FontStyles.Bold;
-        Colocar(tituloMunicion.rectTransform, new Vector2(0, -400), new Vector2(600, 40));
-        Transform rejillaMunicion = CrearRejilla(ventana.transform, -440, 130);
+        Titulo(ventana, "MUNICIÓN", 32f, 440f);
+        Transform rejillaMunicion = CrearRejilla(ventana, 486f, 136f);
 
         foreach (PaqueteMunicion paquete in municion)
         {
             if (paquete != null) CrearCasillaMunicion(paquete, rejillaMunicion);
         }
 
-        // Sección de cartas de mapa bonus
-        TMP_Text tituloBonus = CrearTexto(ventana.transform, cartasBonus.Count > 0 ? "CARTAS BONUS Y BUFFS" : "BUFFS", 30);
-        tituloBonus.fontStyle = FontStyles.Bold;
-        tituloBonus.color = new Color(1f, 0.84f, 0.29f);
-        Colocar(tituloBonus.rectTransform, new Vector2(0, -585), new Vector2(600, 40));
-        Transform rejillaBonus = CrearRejilla(ventana.transform, -625, 190);
+        // Sección de buffs
+        Titulo(ventana, "BUFFS", 32f, 630f);
+        Transform rejillaBuffs = CrearRejilla(ventana, 676f, 200f);
 
-        foreach (CardMapa carta in cartasBonus)
-        {
-            if (carta != null) CrearCasillaBonus(carta, rejillaBonus);
-        }
         foreach (BuffEnVenta buff in buffs)
         {
-            if (buff != null) CrearCasillaBuff(buff, rejillaBonus);
+            if (buff != null) CrearCasillaBuff(buff, rejillaBuffs);
         }
 
-        textoMensaje = CrearTexto(ventana.transform, "", 30);
-        RectTransform rtMensaje = textoMensaje.rectTransform;
-        rtMensaje.anchorMin = rtMensaje.anchorMax = rtMensaje.pivot = new Vector2(0.5f, 0f);
-        rtMensaje.anchoredPosition = new Vector2(0, 50);
-        rtMensaje.sizeDelta = new Vector2(900, 50);
-
-        TMP_Text ayuda = CrearTexto(ventana.transform, "Pulsa una casilla (o A en el mando) para comprar  ·  Esc / Start para cerrar", 22);
-        ayuda.color = new Color(1f, 1f, 1f, 0.5f);
-        RectTransform rtAyuda = ayuda.rectTransform;
-        rtAyuda.anchorMin = rtAyuda.anchorMax = rtAyuda.pivot = new Vector2(0.5f, 0f);
-        rtAyuda.anchoredPosition = new Vector2(0, 15);
-        rtAyuda.sizeDelta = new Vector2(900, 35);
+        textoMensaje = Titulo(ventana, "", 32f, 896f);
+        textoMensaje.color = Interfaz.Amarillo;
+        Titulo(ventana, "Pulsa una casilla (o A en el mando) para comprar  ·  Esc / Start para cerrar", 24f, 956f).color = Interfaz.Suave;
 
         panel.SetActive(false);
     }
 
-    // Fila de casillas centrada, que empieza a "arriba" píxeles del borde superior de la ventana
-    Transform CrearRejilla(Transform padre, float arriba, float alto)
+    // Un texto centrado, a tantos píxeles del borde de arriba de la ventana
+    static TMP_Text Titulo(Transform ventana, string contenido, float letra, float arriba)
     {
-        GameObject rejilla = new GameObject("Casillas", typeof(RectTransform), typeof(GridLayoutGroup));
-        rejilla.transform.SetParent(padre, false);
-        Colocar(rejilla.GetComponent<RectTransform>(), new Vector2(0, arriba), new Vector2(1120, alto));
+        TMP_Text texto = Interfaz.Texto(ventana, contenido, letra, Vector2.zero, Vector2.zero);
+        Interfaz.Arriba(texto.rectTransform, arriba, new Vector2(1200f, letra * 1.35f));
+        return texto;
+    }
 
-        GridLayoutGroup grid = rejilla.GetComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(200, alto);
-        grid.spacing = new Vector2(20, 20);
-        grid.childAlignment = TextAnchor.UpperCenter;
+    // Fila de casillas centrada, que empieza a "arriba" píxeles del borde superior de la ventana
+    Transform CrearRejilla(Transform ventana, float arriba, float alto)
+    {
+        GridLayoutGroup rejilla = new GameObject("Casillas", typeof(RectTransform), typeof(GridLayoutGroup)).GetComponent<GridLayoutGroup>();
+        rejilla.transform.SetParent(ventana, false);
+        Interfaz.Arriba((RectTransform)rejilla.transform, arriba, new Vector2(1240f, alto));
+
+        rejilla.cellSize = new Vector2(230f, alto);
+        rejilla.spacing = new Vector2(20f, 20f);
+        rejilla.childAlignment = TextAnchor.UpperCenter;
         return rejilla.transform;
     }
 
@@ -484,11 +415,8 @@ public class Tienda : MonoBehaviour
     void CrearCasilla(CardWeapon carta, Transform padre)
     {
         string reserva = carta.municionInfinita ? "∞" : (carta.tamanoCargador * CardInst.RecargasIniciales).ToString();
-        Button boton = CrearBotonCasilla(carta.cardName, padre,
-            $"<b>{carta.cardName}</b>\n" +
-            $"<size=20>Balas: {carta.tamanoCargador} + {reserva}\n" +
-            $"Munición: {carta.tipoMunicion}\nDaño: {carta.damage}</size>\n" +
-            $"<color=#FFD54A><b>{carta.cardValue} monedas</b></color>");
+        Button boton = CrearBotonCasilla(padre, carta.cardName,
+            $"{carta.cardName}\n<size=19>Balas: {carta.tamanoCargador} + {reserva}\nMunición: {carta.tipoMunicion}\nDaño: {carta.damage}</size>", carta.cardValue);
         boton.onClick.AddListener(() => Comprar(carta));
 
         casillas.Add((carta, boton));
@@ -497,90 +425,27 @@ public class Tienda : MonoBehaviour
     // Una casilla de munición: tipo, cuántas balas trae y precio
     void CrearCasillaMunicion(PaqueteMunicion paquete, Transform padre)
     {
-        Button boton = CrearBotonCasilla(paquete.tipo.ToString(), padre,
-            $"<b>{paquete.tipo}</b>\n" +
-            $"<size=20>+{paquete.balas} balas</size>\n" +
-            $"<color=#FFD54A><b>{paquete.precio} monedas</b></color>");
+        Button boton = CrearBotonCasilla(padre, paquete.tipo.ToString(), $"{paquete.tipo}\n<size=20>+{paquete.balas} balas</size>", paquete.precio);
         boton.onClick.AddListener(() => ComprarMunicion(paquete));
 
         casillasMunicion.Add((paquete, boton));
     }
 
-    // Una casilla de carta bonus: nombre, descripción y precio
-    void CrearCasillaBonus(CardMapa carta, Transform padre)
-    {
-        Button boton = CrearBotonCasilla(carta.cardName, padre,
-            $"<b><color=#FFD54A>{carta.cardName}</color></b>\n" +
-            $"<size=18>{carta.cardDesc}</size>\n" +
-            $"<color=#FFD54A><b>{carta.cardValue} monedas</b></color>");
-        boton.onClick.AddListener(() => ComprarBonus(carta));
-
-        casillasBonus.Add((carta, boton));
-    }
-
-    // Una casilla de buff: nombre, qué hace, cuánto dura y precio
+    // Una casilla de buff: nombre, qué hace, cuánto dura y precio (que cambia con el mapa)
     void CrearCasillaBuff(BuffEnVenta buff, Transform padre)
     {
-        Button boton = CrearBotonCasilla(buff.tipo.ToString(), padre, TextoBuff(buff, false));
+        Button boton = Interfaz.Casilla(padre, buff.tipo.ToString(),
+            $"{BuffsJugador.Nombre(buff.tipo)}\n<size=18>{BuffsJugador.Descripcion(buff.tipo)}\nDura {BuffsJugador.Tiempo(buff.segundos)}</size>",
+            26f, TextoPrecio(PrecioBuff(buff)), EstiloMenus.Actual.botonNaranja, out _, out TMP_Text precio);
         boton.onClick.AddListener(() => ComprarBuff(buff));
 
-        casillasBuffs.Add((buff, boton));
+        casillasBuffs.Add((buff, boton, precio));
     }
 
-    string TextoBuff(BuffEnVenta buff, bool activo)
+    static Button CrearBotonCasilla(Transform padre, string nombre, string contenido, int precio)
     {
-        return $"<b>{BuffsJugador.Nombre(buff.tipo)}</b>\n" +
-            $"<size=18>{BuffsJugador.Descripcion(buff.tipo)}\nDura {BuffsJugador.Tiempo(buff.segundos)}</size>\n" +
-            $"<color=#FFD54A><b>{(activo ? "Ya activo" : $"{PrecioBuff(buff)} monedas")}</b></color>";
+        return Interfaz.Casilla(padre, nombre, contenido, 28f, TextoPrecio(precio), EstiloMenus.Actual.botonNaranja, out _, out _);
     }
 
-    Button CrearBotonCasilla(string nombre, Transform padre, string contenido)
-    {
-        GameObject casilla = CrearImagen(nombre, padre, new Color(0.25f, 0.25f, 0.32f, 1f));
-        Button boton = casilla.AddComponent<Button>();
-
-        TMP_Text texto = CrearTexto(casilla.transform, contenido, 26);
-        Estirar(texto.rectTransform);
-        texto.raycastTarget = false;
-        return boton;
-    }
-
-
-
-    GameObject CrearImagen(string nombre, Transform padre, Color color)
-    {
-        GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
-        go.transform.SetParent(padre, false);
-        go.GetComponent<Image>().color = color;
-        return go;
-    }
-
-    TMP_Text CrearTexto(Transform padre, string contenido, float tamano)
-    {
-        GameObject go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(padre, false);
-
-        TextMeshProUGUI texto = go.GetComponent<TextMeshProUGUI>();
-        texto.text = contenido;
-        texto.fontSize = tamano;
-        texto.alignment = TextAlignmentOptions.Center;
-        texto.color = Color.white;
-        return texto;
-    }
-
-    // Ocupa todo el padre
-    void Estirar(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = rt.offsetMax = Vector2.zero;
-    }
-
-    // Centrado arriba del padre, a cierta distancia del borde superior
-    void Colocar(RectTransform rt, Vector2 posicion, Vector2 tamano)
-    {
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = posicion;
-        rt.sizeDelta = tamano;
-    }
+    static string TextoPrecio(int precio) => $"{precio} monedas";
 }

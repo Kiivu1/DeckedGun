@@ -8,7 +8,7 @@ public class ProgresoMapas : MonoBehaviour
 {
     private readonly HashSet<string> hechos = new HashSet<string>();
 
-    // Mapas normales jugados, contando el actual. Los bonus no suman
+    // Mapas normales jugados, contando el actual
     public int Nivel { get; private set; } = 1;
     private bool primerMapa = true;
 

@@ -3459,11 +3459,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4bdfa68b5ef35ff4cafbe828db7a504b, type: 2}
   - {fileID: 11400000, guid: 9216100ec1a540a458a486e8528988f0, type: 2}
   - {fileID: 11400000, guid: 8d4e3bb9e903e1e4fbe5855721434a59, type: 2}
-  mapasBonus: []
-  cartasAElegir: 3
   rondasPorMapa: 5
-  rondasPorBonus: 1
-  esperaTrasRonda: 1.5
   videosCarga:
   - {fileID: 11400000, guid: ed37b78b9f2e9fb42ab70f543515f44e, type: 2}
   - {fileID: 11400000, guid: 0b5898be1ba9d2a4b8d316bc9e7ab90a, type: 2}

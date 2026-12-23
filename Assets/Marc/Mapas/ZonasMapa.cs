@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 // Mapa dividido en zonas con puertas. Va en la raíz del mapa, junto a MapaJugable.
 //  - Con E se abre la puerta más cercana (si hay monedas), se da la energía en el interruptor, se activa la prensa, se mejora un arma en la reimpresión,
@@ -498,7 +497,7 @@ public class ZonasMapa : MonoBehaviour
         {
             if (prensa.EnMarcha) return "Prensa en marcha";
             if (!prensa.Lista) return $"Prensa recargando: {Mathf.CeilToInt(prensa.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para activar la Prensa · <color=#FFD54A><b>{prensa.precio} monedas</b></color>";
+            return $"Pulsa <b>E</b> para activar la Prensa · <color=#FFE354><b>{prensa.precio} monedas</b></color>";
         }
 
         if (ReimpresionCerca())
@@ -507,7 +506,7 @@ public class ZonasMapa : MonoBehaviour
             if (carta == null || carta.weapon == null) return "";
             if (reimpresion.EnMarcha) return "Reimprimiendo...";
             if (Reimpresion.EstaReimpresa(carta.weapon)) return $"{carta.weapon.cardName} ya está reimpresa";
-            return $"Pulsa <b>E</b> para reimprimir {carta.weapon.cardName}: daño x{reimpresion.multiplicador:0.#} · <color=#FFD54A><b>{reimpresion.precio} monedas</b></color>";
+            return $"Pulsa <b>E</b> para reimprimir {carta.weapon.cardName}: daño x{reimpresion.multiplicador:0.#} · <color=#FFE354><b>{reimpresion.precio} monedas</b></color>";
         }
 
         if (PalancaAnilloCerca())
@@ -515,7 +514,7 @@ public class ZonasMapa : MonoBehaviour
             if (!HayEnergia) return TextoSinEnergia(null);
             if (anillo.EnMarcha) return "Anillo en marcha";
             if (!anillo.Listo) return $"Anillo recargando: {Mathf.CeilToInt(anillo.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para girar el anillo · <color=#FFD54A><b>{anillo.precio} monedas</b></color>";
+            return $"Pulsa <b>E</b> para girar el anillo · <color=#FFE354><b>{anillo.precio} monedas</b></color>";
         }
 
         if (CajaFuerteCerca())
@@ -534,7 +533,7 @@ public class ZonasMapa : MonoBehaviour
             if (!HayEnergia) return ases != null && ases.Recogidos == ases.ases.Length ? "Pulsa <b>E</b> para colocar los cuatro ases" : TextoSinEnergia(null);
             if (ruleta.EnMarcha) return "No va más...";
             if (!ruleta.Lista) return $"Ruleta recargando: {Mathf.CeilToInt(ruleta.SegundosRecarga)} s";
-            return $"Pulsa <b>E</b> para girar la ruleta · <color=#FFD54A><b>{ruleta.precio} monedas</b></color>";
+            return $"Pulsa <b>E</b> para girar la ruleta · <color=#FFE354><b>{ruleta.precio} monedas</b></color>";
         }
 
         if (SalidaCerca()) return salida.TextoPuerta();
@@ -542,9 +541,9 @@ public class ZonasMapa : MonoBehaviour
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return "";
         if (puerta.necesitaEnergia) return TextoSinEnergia(puerta);
-        if (!puerta.Comprada) return $"Pulsa <b>E</b> para abrir · <color=#FFD54A><b>{puerta.precio} monedas</b></color>";
+        if (!puerta.Comprada) return $"Pulsa <b>E</b> para abrir · <color=#FFE354><b>{puerta.precio} monedas</b></color>";
         if (puerta.EnMovimiento) return "";
-        if (puerta.Rota) return $"Pulsa <b>E</b> para arreglar la puerta · <color=#FFD54A><b>{puerta.precioArreglo} monedas</b></color>";
+        if (puerta.Rota) return $"Pulsa <b>E</b> para arreglar la puerta · <color=#FFE354><b>{puerta.precioArreglo} monedas</b></color>";
 
         string estado = puerta.Vida < puerta.vidaMaxima ? $" · Puerta al {Mathf.CeilToInt(100f * puerta.Vida / puerta.vidaMaxima)} %" : "";
         return (puerta.Abierta ? "Pulsa <b>E</b> para cerrar" : "Pulsa <b>E</b> para abrir") + estado;
@@ -558,31 +557,9 @@ public class ZonasMapa : MonoBehaviour
 
     void CrearAviso()
     {
-        GameObject canvasGO = new GameObject("AvisoPuertasCanvas", typeof(Canvas), typeof(CanvasScaler));
-        canvasGO.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 20;
-
-        CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        GameObject go = new GameObject("Aviso", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(canvasGO.transform, false);
-
-        aviso = go.GetComponent<TextMeshProUGUI>();
-        aviso.text = "";
-        aviso.fontSize = 36;
-        aviso.alignment = TextAlignmentOptions.Center;
-        aviso.raycastTarget = false;
-
         // Un poco por debajo de la mira
-        RectTransform rt = aviso.rectTransform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -140f);
-        rt.sizeDelta = new Vector2(1500f, 60f);
+        Canvas canvas = Interfaz.Lienzo("AvisoPuertasCanvas", transform, 20);
+        aviso = Interfaz.Texto(canvas.transform, "", 34f, new Vector2(0f, -140f), new Vector2(1500f, 60f));
+        CajaTexto.Poner(aviso, new Vector2(26f, 10f));
     }
 }

@@ -17,4 +17,3 @@ MonoBehaviour:
   cardSprite: {fileID: 0}
   cardValue: 0
   escena: Mapa_GranCasino
-  esBonus: 0

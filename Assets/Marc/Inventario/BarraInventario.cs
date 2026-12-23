@@ -18,9 +18,9 @@ public class BarraInventario : MonoBehaviour
     public float distanciaBajoMira = 40f; // Distancia de la barrita de recarga por debajo de la mira
 
     [Header("Colores")]
-    public Color colorCasilla = new Color(0f, 0f, 0f, 0.55f);
-    public Color colorBorde = new Color(1f, 1f, 1f, 0.25f);
-    public Color colorSeleccion = new Color(1f, 0.85f, 0.2f, 1f);
+    public Color colorCasilla = new Color(0.05f, 0.04f, 0.2f, 0.78f);
+    public Color colorBorde = new Color(0.05f, 0.05f, 0.24f, 1f);
+    public Color colorSeleccion = new Color(1f, 0.89f, 0.33f, 1f);
 
     private InventoryCard inventario;
     private TMP_Text textoArmaActual;
@@ -150,12 +150,12 @@ public class BarraInventario : MonoBehaviour
         rtNombre.anchorMin = rtNombre.anchorMax = rtNombre.pivot = new Vector2(0.5f, 0f);
         rtNombre.anchoredPosition = new Vector2(0, distanciaAbajo + tamanoCasilla + 12);
         rtNombre.sizeDelta = new Vector2(600, 36);
-        textoArmaActual.fontStyle = FontStyles.Bold;
+        CajaTexto.Poner(textoArmaActual, new Vector2(16f, 4f));
 
         // Barrita de recarga, justo debajo de la mira (centro de la pantalla) para verla mientras apuntas
         barraRecarga = new GameObject("BarraRecarga", typeof(RectTransform), typeof(Image));
         barraRecarga.transform.SetParent(canvasGO.transform, false);
-        barraRecarga.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        barraRecarga.GetComponent<Image>().color = Interfaz.Tinta;
         RectTransform rtRecarga = barraRecarga.GetComponent<RectTransform>();
         rtRecarga.anchorMin = rtRecarga.anchorMax = rtRecarga.pivot = new Vector2(0.5f, 0.5f);
         rtRecarga.anchoredPosition = new Vector2(0, -distanciaBajoMira);
@@ -209,7 +209,7 @@ public class BarraInventario : MonoBehaviour
         rtMunicion.anchorMax = Vector2.one;
         rtMunicion.offsetMin = new Vector2(4, 2);
         rtMunicion.offsetMax = new Vector2(-6, -4);
-        c.municion.fontStyle = FontStyles.Bold;
+        c.municion.fontStyle = Interfaz.Letra;
 
         // Número de la tecla que elige esta casilla, arriba a la izquierda
         TMP_Text tecla = CrearTexto(fondo.transform, 16, TextAlignmentOptions.TopLeft);
@@ -231,6 +231,7 @@ public class BarraInventario : MonoBehaviour
 
         TextMeshProUGUI texto = go.GetComponent<TextMeshProUGUI>();
         texto.fontSize = tamano;
+        texto.fontStyle = Interfaz.Letra;
         texto.alignment = alineacion;
         texto.color = Color.white;
         texto.raycastTarget = false;

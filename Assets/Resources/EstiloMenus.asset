@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e76fece7b7c9ea4280374520d3844d7, type: 3}
+  m_Name: EstiloMenus
+  m_EditorClassIdentifier: Assembly-CSharp::EstiloMenus
+  marco: {fileID: 21300000, guid: 310b0bf2474307de298deb6a206ebe6e, type: 3}
+  botonVerde: {fileID: 21300000, guid: 63dca0e785a92e57d881335d252608b5, type: 3}
+  botonNaranja: {fileID: 21300000, guid: 834821dbf495aa3efbddcde661cad9b1, type: 3}
+  botonRojo: {fileID: 21300000, guid: 8e4d632c9f4e1c156a3566fba7897f9c, type: 3}

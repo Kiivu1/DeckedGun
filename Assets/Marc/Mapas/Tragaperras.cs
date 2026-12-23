@@ -2,7 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 // Máquina tragaperras: se paga con E y puede dar monedas, un buff temporal, el cañón o nada.
 // El cañón solo se consigue aquí. Cuando ya se tiene, los tres tréboles pagan un premio de monedas.
@@ -131,7 +130,7 @@ public class Tragaperras : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) Jugar();
 
         if (Time.time < finMensaje) aviso.text = mensaje;
-        else aviso.text = Girando ? "" : $"Pulsa <b>E</b> para jugar · <color=#FFD54A><b>{Apuesta} monedas</b></color>";
+        else aviso.text = Girando ? "" : $"Pulsa <b>E</b> para jugar · <color=#FFE354><b>{Apuesta} monedas</b></color>";
     }
 
     bool Cerca()
@@ -280,7 +279,7 @@ public class Tragaperras : MonoBehaviour
         {
             BuffsJugador.Del(jugador).Dar(buffPendiente, duracionBuff);
             string nombre = BuffsJugador.Nombre(buffPendiente);
-            Anunciar("BUFF", $"<color=#FFD54A><b>{nombre}</b></color> durante {BuffsJugador.Tiempo(duracionBuff)}", sonidoPremioGordo);
+            Anunciar("BUFF", $"<color=#FFE354><b>{nombre}</b></color> durante {BuffsJugador.Tiempo(duracionBuff)}", sonidoPremioGordo);
             return;
         }
 
@@ -288,14 +287,14 @@ public class Tragaperras : MonoBehaviour
         {
             inventario.AnadirCarta(cartaCanon);
             PonerPrecios();
-            Anunciar("CAÑÓN", "¡Te ha tocado el <color=#FFD54A><b>CAÑÓN</b></color>!", sonidoPremioGordo);
+            Anunciar("CAÑÓN", "¡Te ha tocado el <color=#FFE354><b>CAÑÓN</b></color>!", sonidoPremioGordo);
             return;
         }
 
         int monedas = monedasPendientes;
         monedero.Anadir(monedas);
         if (pendiente == Resultado.Pareja) Anunciar($"+{monedas}", "Pareja: recuperas la apuesta", sonidoPremio);
-        else Anunciar($"+{monedas}", $"¡Has ganado <color=#FFD54A><b>{monedas} monedas</b></color>!", pendiente == Resultado.Trio ? sonidoPremio : sonidoPremioGordo);
+        else Anunciar($"+{monedas}", $"¡Has ganado <color=#FFE354><b>{monedas} monedas</b></color>!", pendiente == Resultado.Trio ? sonidoPremio : sonidoPremioGordo);
     }
 
     public int Monedas(Resultado r)
@@ -329,29 +328,9 @@ public class Tragaperras : MonoBehaviour
 
     void CrearAviso()
     {
-        GameObject canvasGO = new GameObject("AvisoTragaperrasCanvas", typeof(Canvas), typeof(CanvasScaler));
-        canvasGO.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 20;
-
-        CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        GameObject go = new GameObject("Aviso", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(canvasGO.transform, false);
-        aviso = go.GetComponent<TextMeshProUGUI>();
-        aviso.text = "";
-        aviso.fontSize = 36;
-        aviso.alignment = TextAlignmentOptions.Center;
-        aviso.raycastTarget = false;
-
-        RectTransform rt = aviso.rectTransform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -140f);
-        rt.sizeDelta = new Vector2(1000f, 60f);
+        // Un poco por debajo de la mira
+        Canvas canvas = Interfaz.Lienzo("AvisoTragaperrasCanvas", transform, 20);
+        aviso = Interfaz.Texto(canvas.transform, "", 34f, new Vector2(0f, -140f), new Vector2(1100f, 60f));
+        CajaTexto.Poner(aviso, new Vector2(26f, 10f));
     }
 }

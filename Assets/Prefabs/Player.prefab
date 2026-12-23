@@ -1125,9 +1125,9 @@ MonoBehaviour:
   separacion: 8
   distanciaAbajo: 30
   distanciaBajoMira: 40
-  colorCasilla: {r: 0, g: 0, b: 0, a: 0.55}
-  colorBorde: {r: 1, g: 1, b: 1, a: 0.25}
-  colorSeleccion: {r: 1, g: 0.85, b: 0.2, a: 1}
+  colorCasilla: {r: 0.05, g: 0.04, b: 0.2, a: 0.78}
+  colorBorde: {r: 0.05, g: 0.05, b: 0.24, a: 1}
+  colorSeleccion: {r: 1, g: 0.89, b: 0.33, a: 1}
 --- !u!114 &5300000000000000021
 MonoBehaviour:
   m_ObjectHideFlags: 0

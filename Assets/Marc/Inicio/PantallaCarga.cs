@@ -179,23 +179,18 @@ public class PantallaCarga : MonoBehaviour
         Canvas canvas = lienzo = Interfaz.Lienzo("Canvas", transform, 500);
         grupo = canvas.gameObject.AddComponent<CanvasGroup>();
 
-        Interfaz.Estirar(Interfaz.Imagen(canvas.transform, "Fondo", new Color(0.05f, 0.05f, 0.07f), Vector2.zero, Vector2.zero).rectTransform);
+        Interfaz.Estirar(Interfaz.Imagen(canvas.transform, "Fondo", new Color(0.09f, 0.05f, 0.22f), Vector2.zero, Vector2.zero).rectTransform);
         if (video != null) CrearVideo();
 
         // Con vídeo, todo va abajo para no taparlo
         float y = video != null ? -390f : 0f;
-        TMP_Text titulo = Interfaz.Texto(canvas.transform, "CARGANDO", video != null ? 40f : 64f, new Vector2(0f, y + (video != null ? 0f : 40f)), new Vector2(1000f, 90f));
-        titulo.fontStyle = FontStyles.Bold;
-        titulo.color = Interfaz.Dorado;
+        Interfaz.Texto(canvas.transform, "CARGANDO", video != null ? 40f : 64f, new Vector2(0f, y + (video != null ? 0f : 40f)), new Vector2(1000f, 90f));
 
-        Image fondoBarra = Interfaz.Imagen(canvas.transform, "Barra", Interfaz.Gris, new Vector2(0f, y - 40f), new Vector2(AnchoBarra, 14f));
-        Image relleno = Interfaz.Imagen(fondoBarra.transform, "Relleno", Interfaz.Dorado, Vector2.zero, new Vector2(0f, 14f));
-        barra = relleno.rectTransform;
-        barra.anchorMin = barra.anchorMax = barra.pivot = new Vector2(0f, 0.5f);
-        barra.anchoredPosition = Vector2.zero;
+        barra = Interfaz.Barra(canvas.transform, new Vector2(0f, y - 40f), AnchoBarra, 14f, 4f);
+        Progreso(0f);
 
         TMP_Text consejo = Interfaz.Texto(canvas.transform, Consejos[Random.Range(0, Consejos.Length)], 30f, new Vector2(0f, y - (video != null ? 85f : 110f)), new Vector2(1500f, 60f));
-        consejo.color = video != null ? Color.white : Interfaz.Suave;
+        consejo.color = Interfaz.Amarillo;
         if (video == null) return;
 
         TMP_Text saltar = Interfaz.Texto(canvas.transform, "Intro para saltar", 24f, new Vector2(790f, -505f), new Vector2(300f, 40f), TextAlignmentOptions.Right);
@@ -227,7 +222,7 @@ public class PantallaCarga : MonoBehaviour
         proporcion.aspectRatio = (float)video.clip.width / video.clip.height;
         proporcion.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
-        RectTransform banda = Interfaz.Imagen(lienzo.transform, "Banda", new Color(0f, 0f, 0f, 0.6f), Vector2.zero, Vector2.zero).rectTransform;
+        RectTransform banda = Interfaz.Imagen(lienzo.transform, "Banda", Interfaz.Oscuro, Vector2.zero, Vector2.zero).rectTransform;
         banda.anchorMin = Vector2.zero;
         banda.anchorMax = new Vector2(1f, 0f);
         banda.pivot = new Vector2(0.5f, 0f);
