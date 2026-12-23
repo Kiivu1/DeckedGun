@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public enum TipoBuff { Velocidad, CargadorLleno, DobleMonedas, Regeneracion }
 
@@ -122,35 +121,18 @@ public class BuffsJugador : MonoBehaviour
         string lineas = "";
         foreach (KeyValuePair<TipoBuff, float> b in finales)
         {
-            lineas += $"{Nombre(b.Key)}  <color=#FFD54A><b>{Tiempo(b.Value - Time.time)}</b></color>\n";
+            lineas += $"{Nombre(b.Key)}  <color=#FFE354><b>{Tiempo(b.Value - Time.time)}</b></color>\n";
         }
-        texto.text = lineas;
+        texto.text = lineas.TrimEnd();
     }
 
     void CrearTexto()
     {
-        GameObject canvasGO = new GameObject("BuffsCanvas", typeof(Canvas), typeof(CanvasScaler));
-        canvasGO.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-
-        CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        GameObject go = new GameObject("Buffs", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(canvasGO.transform, false);
-        texto = go.GetComponent<TextMeshProUGUI>();
-        texto.fontSize = 28;
-        texto.alignment = TextAlignmentOptions.BottomRight;
-        texto.raycastTarget = false;
-
+        Canvas canvas = Interfaz.Lienzo("BuffsCanvas", transform, 10);
+        texto = Interfaz.Texto(canvas.transform, "", 28f, Vector2.zero, new Vector2(560f, 200f), TextAlignmentOptions.BottomRight);
         RectTransform rt = texto.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
-        rt.anchoredPosition = new Vector2(-30f, 30f);
-        rt.sizeDelta = new Vector2(560f, 200f);
+        rt.anchoredPosition = new Vector2(-46f, 40f);
+        CajaTexto.Poner(texto, new Vector2(18f, 10f));
     }
 }

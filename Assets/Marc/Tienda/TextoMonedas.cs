@@ -85,7 +85,7 @@ public class TextoMonedas : MonoBehaviour
         TextMeshProUGUI aviso = go.GetComponent<TextMeshProUGUI>();
         aviso.text = $"+{cantidad}";
         aviso.fontSize = tamano;
-        aviso.fontStyle = FontStyles.Bold;
+        aviso.fontStyle = Interfaz.Letra;
         aviso.color = color;
         aviso.alignment = TextAlignmentOptions.Left;
         aviso.raycastTarget = false;
@@ -141,7 +141,7 @@ public class TextoMonedas : MonoBehaviour
 
         texto = go.GetComponent<TextMeshProUGUI>();
         texto.fontSize = tamanoTexto;
-        texto.fontStyle = FontStyles.Bold;
+        texto.fontStyle = Interfaz.Letra;
         texto.color = color;
         texto.alignment = TextAlignmentOptions.MidlineLeft;
         texto.raycastTarget = false;

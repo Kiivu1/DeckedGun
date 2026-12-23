@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // Da monedas al jugador cada vez que termina una oleada y lo anuncia con un texto grande en pantalla.
 // Va en el Player, junto al Monedero. Busca solo el WaveManager de la escena y escucha su evento OnWaveCompleted.
@@ -57,7 +56,7 @@ public class RecompensaOleada : MonoBehaviour
     // Aparece, se queda un momento y desaparece
     IEnumerator MostrarAnuncio(int monedas)
     {
-        textoAnuncio.text = $"¡Has pasado de ronda!\n<size=60%><color=#FFD54A>+{monedas}</color></size>";
+        textoAnuncio.text = $"¡Has pasado de ronda!\n<size=60%><color=#FFE354>+{monedas}</color></size>";
         textoAnuncio.gameObject.SetActive(true);
 
         for (float t = 0f; t < duracionAnuncio; t += Time.unscaledDeltaTime)
@@ -75,33 +74,9 @@ public class RecompensaOleada : MonoBehaviour
     // Texto grande centrado en la parte de arriba de la pantalla, oculto hasta que acaba una oleada
     void CrearUI()
     {
-        GameObject canvasGO = new GameObject("AnuncioOleadaCanvas", typeof(Canvas), typeof(CanvasScaler));
-        canvasGO.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50; // Por encima del HUD, por debajo de la tienda
-
-        CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        GameObject go = new GameObject("TextoAnuncio", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(canvasGO.transform, false);
-
-        textoAnuncio = go.GetComponent<TextMeshProUGUI>();
-        textoAnuncio.fontSize = 90;
-        textoAnuncio.fontStyle = FontStyles.Bold;
-        textoAnuncio.alignment = TextAlignmentOptions.Center;
-        textoAnuncio.color = Color.white;
-        textoAnuncio.raycastTarget = false;
-
-        RectTransform rt = textoAnuncio.rectTransform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.7f);
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = new Vector2(1600, 260);
-
-        go.SetActive(false);
+        Canvas canvas = Interfaz.Lienzo("AnuncioOleadaCanvas", transform, 50); // Por encima del HUD, por debajo de la tienda
+        textoAnuncio = Interfaz.Texto(canvas.transform, "", 80f, new Vector2(0f, 250f), new Vector2(1600f, 260f));
+        CajaTexto.Poner(textoAnuncio, new Vector2(80f, 50f), true);
+        textoAnuncio.gameObject.SetActive(false);
     }
 }

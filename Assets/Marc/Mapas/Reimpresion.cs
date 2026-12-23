@@ -60,7 +60,7 @@ public class Reimpresion : MonoBehaviour
     {
         CardWeapon mejorada = Instantiate(carta.weapon);
         mejorada.name = carta.weapon.name + " (reimpresa)";
-        mejorada.cardName = $"<color=#FFD54A>{carta.weapon.cardName} x{multiplicador:0.#}</color>";
+        mejorada.cardName = $"<color=#FFE354>{carta.weapon.cardName} x{multiplicador:0.#}</color>";
         mejorada.damage *= multiplicador;
         originales[mejorada] = carta.weapon;
         carta.weapon = mejorada;

@@ -11,6 +11,7 @@ public class SalidaMapa : MonoBehaviour
     [Header("Jefe")]
     public GameObject prefabJefe;
     public Transform puntoJefe;           // En el suelo
+    [Min(0.1f)] public float escalaJefe = 1f;  // Según lo alto que sea el techo. Con 1 mide unos 5 m
     [Min(0f)] public float distanciaMinima = 5f; // Si el jugador está más cerca, espera a que se aparte para no salirle encima
 
     [Header("Sala")]
@@ -42,7 +43,8 @@ public class SalidaMapa : MonoBehaviour
 
         Canvas canvas = Interfaz.Lienzo("ObjetivoCanvas", transform, 15);
         objetivo = Interfaz.Texto(canvas.transform, "", 34f, new Vector2(0f, -290f), new Vector2(1400f, 50f));
-        objetivo.color = Interfaz.Dorado;
+        objetivo.color = Interfaz.Amarillo;
+        CajaTexto.Poner(objetivo, new Vector2(26f, 10f));
     }
 
     void Update()
@@ -80,6 +82,7 @@ public class SalidaMapa : MonoBehaviour
         while (jugador != null && (jugador.position - puntoJefe.position).magnitude < distanciaMinima) yield return null;
 
         Jefe = Instantiate(prefabJefe, puntoJefe.position, puntoJefe.rotation, transform);
+        Jefe.transform.localScale *= escalaJefe;
         Jefe.GetComponent<EnemyHealth>().OnDeath += AlMorirJefe;
         AudioManager.PlayAt(sonidoJefe, puntoJefe.position);
     }

@@ -110,18 +110,17 @@ public class PantallaInicio : MonoBehaviour
 
     void CrearPanelPartidas(Transform padre)
     {
-        panelPartidas = Interfaz.Imagen(padre, "Partidas", new Color(0f, 0f, 0f, 0.65f), Vector2.zero, Vector2.zero).gameObject;
+        panelPartidas = Interfaz.Imagen(padre, "Partidas", new Color(0.05f, 0.03f, 0.16f, 0.35f), Vector2.zero, Vector2.zero).gameObject;
         Interfaz.Estirar((RectTransform)panelPartidas.transform);
 
-        TMP_Text cabecera = Interfaz.Texto(panelPartidas.transform, "PARTIDAS", 72f, new Vector2(0f, 420f), new Vector2(1200f, 100f));
-        cabecera.fontStyle = FontStyles.Bold;
-        cabecera.color = Interfaz.Dorado;
-        avisoPartidas = Interfaz.Texto(panelPartidas.transform, "", 32f, new Vector2(0f, 345f), new Vector2(1600f, 50f));
+        Interfaz.Texto(panelPartidas.transform, "PARTIDAS", 96f, new Vector2(0f, 440f), new Vector2(1200f, 120f));
+        avisoPartidas = Interfaz.Texto(panelPartidas.transform, "", 34f, new Vector2(0f, 360f), new Vector2(1600f, 50f));
+        avisoPartidas.color = Interfaz.Amarillo;
 
         filaPartidas = new GameObject("Fila", typeof(RectTransform)).transform;
         filaPartidas.SetParent(panelPartidas.transform, false);
 
-        Interfaz.Boton(panelPartidas.transform, "Volver", Interfaz.Rojo, new Vector2(0f, -440f), new Vector2(300f, 76f), 34f).onClick.AddListener(MostrarMenu);
+        Interfaz.Boton(panelPartidas.transform, "VOLVER", EstiloMenus.Actual.botonRojo, new Vector2(0f, -452f), new Vector2(380f, 104f), 42f).onClick.AddListener(MostrarMenu);
         panelPartidas.SetActive(false);
     }
 
@@ -143,32 +142,33 @@ public class PantallaInicio : MonoBehaviour
     // Cada ranura es una carta: arriba el número, en medio cómo va la partida y abajo los botones
     void CrearCarta(int ranura, DatosPartida datos)
     {
-        Vector2 posicion = new Vector2((ranura - 2) * 500f, -40f);
-        Image borde = Interfaz.Imagen(filaPartidas, $"Partida {ranura}", datos != null && datos.enCurso ? Interfaz.Dorado : Interfaz.Gris, posicion, new Vector2(448f, 648f));
-        Transform carta = Interfaz.Imagen(borde.transform, "Carta", new Color(0.1f, 0.1f, 0.13f), Vector2.zero, new Vector2(440f, 640f)).transform;
+        Vector2 posicion = new Vector2((ranura - 2) * 560f, -20f);
+        Image marco = Interfaz.Marco(filaPartidas, $"Partida {ranura}", posicion, new Vector2(540f, 720f), 2.2f);
+        if (datos == null) marco.color = new Color(1f, 1f, 1f, 0.75f);
+        Transform carta = marco.transform;
 
-        TMP_Text nombre = Interfaz.Texto(carta, $"Partida {ranura}", 46f, new Vector2(0f, 260f), new Vector2(400f, 70f));
-        nombre.fontStyle = FontStyles.Bold;
+        Interfaz.Texto(carta, $"PARTIDA {ranura}", 54f, new Vector2(0f, 245f), new Vector2(430f, 70f));
 
         string resumen;
-        if (datos == null) resumen = "Vacía";
-        else if (!datos.enCurso) resumen = "Sin empezar";
+        if (datos == null) resumen = "<size=44>Vacía</size>";
+        else if (!datos.enCurso) resumen = "<size=44>Sin empezar</size>";
         else
         {
-            resumen = $"<color=#FFD54A><b>{datos.nombreMapa}</b></color>\n<size=54><b>Ronda {datos.ronda + 1}</b></size>\n{datos.monedas} monedas\n"
-                + $"{datos.cartas.Count} {(datos.cartas.Count == 1 ? "carta" : "cartas")} · {Mathf.CeilToInt(datos.vida)} de vida\n<size=26><color=#FFFFFF99>{Tiempo(datos.segundosJugados)} · {Fecha(datos.fecha)}</color></size>";
+            resumen = $"<color=#FFE354>{datos.nombreMapa}</color>\n<size=58>Ronda {datos.ronda + 1}</size>\n{datos.monedas} monedas\n"
+                + $"{datos.cartas.Count} {(datos.cartas.Count == 1 ? "carta" : "cartas")} · {Mathf.CeilToInt(datos.vida)} de vida\n<size=26><color=#FFFFFFB0>{Tiempo(datos.segundosJugados)} · {Fecha(datos.fecha)}</color></size>";
         }
-        Interfaz.Texto(carta, resumen, 32f, new Vector2(0f, 60f), new Vector2(410f, 320f));
+        Interfaz.Texto(carta, resumen, 33f, new Vector2(0f, 72f), new Vector2(430f, 290f));
         if (datos != null && datos.record > 0)
         {
-            Interfaz.Texto(carta, $"Récord: {datos.record} {(datos.record == 1 ? "ronda" : "rondas")}", 28f, new Vector2(0f, -115f), new Vector2(400f, 40f)).color = Interfaz.Dorado;
+            Interfaz.Texto(carta, $"Récord: {datos.record} {(datos.record == 1 ? "ronda" : "rondas")}", 32f, new Vector2(0f, -98f), new Vector2(430f, 44f)).color = Interfaz.Amarillo;
         }
 
-        Interfaz.Boton(carta, datos != null && datos.enCurso ? "Continuar" : "Nueva partida", Interfaz.Rojo, new Vector2(0f, -185f), new Vector2(360f, 76f), 34f)
+        Interfaz.Boton(carta, datos != null && datos.enCurso ? "CONTINUAR" : "NUEVA", EstiloMenus.Actual.botonVerde, new Vector2(0f, -178f), new Vector2(470f, 108f), 42f)
             .onClick.AddListener(() => Jugar(ranura));
         if (datos != null)
         {
-            Interfaz.Boton(carta, porBorrar == ranura ? "Sí, borrar" : "Borrar", porBorrar == ranura ? Interfaz.Rojo : Interfaz.Gris, new Vector2(0f, -270f), new Vector2(360f, 60f), 28f)
+            bool seguro = porBorrar == ranura;
+            Interfaz.Boton(carta, seguro ? "SÍ, BORRAR" : "BORRAR", seguro ? EstiloMenus.Actual.botonRojo : EstiloMenus.Actual.botonNaranja, new Vector2(0f, -268f), new Vector2(seguro ? 340f : 250f, 84f), 32f)
                 .onClick.AddListener(() => Borrar(ranura));
         }
     }

@@ -33947,6 +33947,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SalidaMapa
   prefabJefe: {fileID: 1494697531113076951, guid: 3fd874c30e58a3f42a0f66afb3e5b4d2, type: 3}
   puntoJefe: {fileID: 614030963}
+  escalaJefe: 1.41
   distanciaMinima: 5
   puerta: {fileID: 673994561}
   paso: {fileID: 523520360}
@@ -36971,7 +36972,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.84, b: 0.3, a: 1}
+  m_fontColor: {r: 1, g: 0.89, b: 0.33, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -36994,7 +36995,7 @@ MonoBehaviour:
   m_enableAutoSizing: 1
   m_fontSizeMin: 2
   m_fontSizeMax: 6
-  m_fontStyle: 1
+  m_fontStyle: 3
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -37101,7 +37102,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 18.667618, y: 5.3}
+  m_AnchoredPosition: {x: 18.667618, y: 2.75}
   m_SizeDelta: {x: 5.2, y: 1.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &667740956
@@ -63435,7 +63436,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 3
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -84250,7 +84251,6 @@ MonoBehaviour:
   - tipo: 3
     balas: 5
     precio: 25
-  cartasBonus: []
   buffs:
   - tipo: 0
     precio: 40
