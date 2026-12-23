@@ -36,6 +36,7 @@ public class ProgresoMapas : MonoBehaviour
     }
 
     public void Guardar(string clave) => hechos.Add(clave);
+    public void Quitar(string clave) => hechos.Remove(clave);
     public bool Tiene(string clave) => hechos.Contains(clave);
 
     // Busca (o añade) el componente en el jugador

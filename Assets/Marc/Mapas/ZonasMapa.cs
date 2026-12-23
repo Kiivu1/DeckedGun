@@ -55,6 +55,7 @@ public class ZonasMapa : MonoBehaviour
     public CajaFuerte cajaFuerte;             // Vacío si el mapa no tiene
     public CuatroAses ases;                   // En lugar del interruptor, si la energía se da colocándolos en la ruleta
     public Ruleta ruleta;                     // Vacío si el mapa no tiene
+    public SalidaMapa salida;                 // Sala que lleva al siguiente mapa. Vacío si el mapa no tiene
     [Min(0f)] public float distanciaUso = 2.5f; // A cuántos metros se puede usar una puerta o el interruptor
 
     [Header("Sonidos (opcional)")]
@@ -171,6 +172,13 @@ public class ZonasMapa : MonoBehaviour
         if (RuletaCerca())
         {
             UsarRuleta();
+            return;
+        }
+
+        if (SalidaCerca())
+        {
+            if (salida.SePuedeAbrir) salida.puerta.Abrir();
+            else AudioManager.Play(AudioManager.Sounds.purchaseFail); // El aviso ya dice por qué
             return;
         }
 
@@ -442,6 +450,8 @@ public class ZonasMapa : MonoBehaviour
 
     bool RuletaCerca() => ruleta != null && Distancia(ruleta.GetComponent<Collider>()) <= distanciaUso;
 
+    bool SalidaCerca() => salida != null && !salida.puerta.Abierta && salida.puerta.Distancia(jugador.transform.position) <= distanciaUso;
+
     PuertaMapa PuertaCerca()
     {
         PuertaMapa mejor = null;
@@ -526,6 +536,8 @@ public class ZonasMapa : MonoBehaviour
             if (!ruleta.Lista) return $"Ruleta recargando: {Mathf.CeilToInt(ruleta.SegundosRecarga)} s";
             return $"Pulsa <b>E</b> para girar la ruleta · <color=#FFD54A><b>{ruleta.precio} monedas</b></color>";
         }
+
+        if (SalidaCerca()) return salida.TextoPuerta();
 
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return "";

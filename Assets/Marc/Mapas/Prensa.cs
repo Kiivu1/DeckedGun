@@ -95,7 +95,7 @@ public class Prensa : MonoBehaviour
 
         foreach (EnemyHealth enemigo in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
         {
-            if (!zona.Contains(enemigo.transform.position)) continue;
+            if (!zona.Contains(enemigo.transform.position) || enemigo.GetComponent<JefeMapa>() != null) continue;
 
             // Las bajas de la prensa no dan puntos: sirve para salvarse, no para ganar monedas
             RecompensaPuntos recompensa = enemigo.GetComponent<RecompensaPuntos>();

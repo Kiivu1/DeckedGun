@@ -57,7 +57,7 @@ public class EntradasEnemigos : MonoBehaviour
     {
         foreach (EnemyHealth vida in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
         {
-            if (enemigos.Exists(e => e.vida == vida)) continue;
+            if (enemigos.Exists(e => e.vida == vida) || vida.GetComponent<JefeMapa>() != null) continue;
 
             Enemigo nuevo = new Enemigo { vida = vida, ataque = vida.GetComponent<EnemyAttack>() };
             enemigos.Add(nuevo);

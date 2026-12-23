@@ -140,7 +140,7 @@ public class Ruleta : MonoBehaviour
         int n = 0;
         foreach (EnemyHealth enemigo in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
         {
-            if (!cuales(enemigo)) continue;
+            if (!cuales(enemigo) || enemigo.GetComponent<JefeMapa>() != null) continue;
             RecompensaPuntos recompensa = enemigo.GetComponent<RecompensaPuntos>();
             if (recompensa != null) recompensa.enabled = false;
             enemigo.TakeDamage(enemigo.CurrentHealth);

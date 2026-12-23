@@ -9,9 +9,11 @@ using UnityEngine.UI;
 // Cada mapa es su propia escena. Esta escena (la principal) tiene el jugador, las oleadas y la interfaz,
 // y el mapa se carga encima (carga aditiva). Así el jugador no se destruye y conserva armas, balas y monedas.
 //
-// Cada mapa se juega varias rondas seguidas (los bonus, solo una). Al terminarlas enseña cartas para elegir el siguiente:
-// 3 mapas normales al azar y, además, las cartas bonus que tenga el jugador (compradas en la tienda).
-// Al elegir, descarga el mapa actual, carga el nuevo, lleva al jugador a su inicio y cambia los spawns.
+// Cada mapa se juega varias rondas seguidas (los bonus, solo una). En la última sale el jefe, que da la llave de la sala
+// de salida (SalidaMapa), y por ella se pasa al siguiente mapa de la lista.
+// Si el mapa no tiene sala de salida, al terminar enseña cartas para elegir el siguiente: 3 mapas normales al azar y,
+// además, las cartas bonus que tenga el jugador (compradas en la tienda).
+// Al cambiar, descarga el mapa actual, carga el nuevo, lleva al jugador a su inicio y cambia los spawns.
 // Va en un objeto de la escena principal (GestorMapas). La interfaz se crea sola por código.
 public class SelectorMapas : MonoBehaviour
 {
@@ -34,6 +36,7 @@ public class SelectorMapas : MonoBehaviour
     private string escenaActual;
     private CardMapa cartaActual;
     private int rondasEnMapa; // Rondas completadas en el mapa actual
+    private SalidaMapa salida; // La del mapa actual, o null si no tiene
 
     private GameObject panel;
     private Transform filaCartas;
@@ -44,6 +47,9 @@ public class SelectorMapas : MonoBehaviour
     public CardMapa MapaActual => cartaActual;
     public bool Cargando => cargando;
     public int RondasEnMapa => rondasEnMapa;
+    public bool MapaTerminado => rondasEnMapa >= RondasDelMapa;
+    public CardMapa Siguiente => mapas.Count > 0 ? mapas[(mapas.IndexOf(cartaActual) + 1) % mapas.Count] : null; // Después del último, el primero
+    private int RondasDelMapa => mapasBonus.Contains(cartaActual) ? rondasPorBonus : rondasPorMapa;
     public int RondasAlEntrar { get; set; } // Al continuar una partida guardada: las que ya se habían jugado en el primer mapa
 
     // Al terminar de cargar un mapa
@@ -61,13 +67,19 @@ public class SelectorMapas : MonoBehaviour
     void Start()
     {
         CrearUI();
-        if (oleadas != null) oleadas.OnWaveCompleted += AlAcabarRonda;
+        if (oleadas != null)
+        {
+            oleadas.OnWaveStarted += AlEmpezarRonda;
+            oleadas.OnWaveCompleted += AlAcabarRonda;
+        }
         StartCoroutine(CambiarMapa(mapaInicial));
     }
 
     void OnDestroy()
     {
-        if (oleadas != null) oleadas.OnWaveCompleted -= AlAcabarRonda;
+        if (oleadas == null) return;
+        oleadas.OnWaveStarted -= AlEmpezarRonda;
+        oleadas.OnWaveCompleted -= AlAcabarRonda;
     }
 
     void Update()
@@ -88,27 +100,45 @@ public class SelectorMapas : MonoBehaviour
         }
         else
         {
-            if (oleadas != null) oleadas.BloquearSiguienteOleada(); // CambiarMapa la desbloquea al terminar
+            // CambiarMapa la desbloquea al terminar. Con el mapa terminado ya estaba bloqueada
+            if (oleadas != null && !MapaTerminado) oleadas.BloquearSiguienteOleada();
             BloquearJugador(true);
         }
 
         // Los enemigos del mapa viejo se quitan sin dar monedas. WaveManager los descuenta solo
         foreach (EnemyHealth enemigo in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None)) Destroy(enemigo.gameObject);
 
-        StartCoroutine(CambiarMapa(mapas[(mapas.IndexOf(cartaActual) + 1) % mapas.Count]));
+        StartCoroutine(CambiarMapa(Siguiente));
+    }
+
+    // Al cruzar la sala de salida, con el mapa terminado. Lo tapa una pantalla de carga
+    public void IrAlSiguiente()
+    {
+        if (cargando || !MapaTerminado || Siguiente == null || PantallaCarga.Activa) return;
+        cargando = true;
+        BloquearJugador(true);
+        PantallaCarga.Tapar(CambiarMapa(Siguiente));
+    }
+
+    void AlEmpezarRonda(int ronda)
+    {
+        if (salida != null && rondasEnMapa == RondasDelMapa - 1) salida.SacarJefe();
     }
 
     void AlAcabarRonda(int ronda)
     {
         rondasEnMapa++;
-        if (!MapaTerminado()) return; // Se sigue en el mismo mapa
+        if (!MapaTerminado) return; // Se sigue en el mismo mapa
 
-        oleadas.BloquearSiguienteOleada(); // La siguiente oleada espera a que elijas mapa
+        oleadas.BloquearSiguienteOleada(); // La siguiente oleada espera a que se cambie de mapa
+        if (salida != null)
+        {
+            salida.SacarJefe(); // Normalmente ya ha salido al empezar la ronda
+            return;
+        }
         esperandoCartas = true;
         StartCoroutine(AbrirTrasEspera());
     }
-
-    bool MapaTerminado() => rondasEnMapa >= (mapasBonus.Contains(cartaActual) ? rondasPorBonus : rondasPorMapa);
 
     IEnumerator AbrirTrasEspera()
     {
@@ -178,6 +208,7 @@ public class SelectorMapas : MonoBehaviour
         {
             Scene vieja = SceneManager.GetSceneByName(escenaActual);
             if (vieja.isLoaded) yield return SceneManager.UnloadSceneAsync(vieja);
+            if (jugador != null) ProgresoMapas.DelJugador(jugador).Quitar(SalidaMapa.ClaveLlave(escenaActual)); // Si se vuelve, hay otro jefe
         }
 
         // Antes de cargarlo, para que el mapa ya lea el nivel nuevo
@@ -190,6 +221,7 @@ public class SelectorMapas : MonoBehaviour
         RondasAlEntrar = 0;
 
         MapaJugable mapa = BuscarMapa(SceneManager.GetSceneByName(carta.escena));
+        salida = mapa != null ? mapa.GetComponentInChildren<SalidaMapa>() : null;
         if (mapa == null)
         {
             Debug.LogError($"{name}: la escena {carta.escena} no tiene ningún MapaJugable.");
@@ -203,10 +235,15 @@ public class SelectorMapas : MonoBehaviour
         cargando = false;
         AlCambiarMapa?.Invoke();
 
-        // Partida guardada justo cuando tocaba elegir mapa: se elige ahora y la oleada sigue esperando
-        if (MapaTerminado())
+        // Partida guardada con el mapa ya terminado: falta el jefe, la salida o elegir carta, y la oleada sigue esperando
+        if (MapaTerminado)
         {
-            Abrir();
+            if (salida == null) Abrir();
+            else
+            {
+                salida.SacarJefe();
+                BloquearJugador(false);
+            }
             yield break;
         }
 

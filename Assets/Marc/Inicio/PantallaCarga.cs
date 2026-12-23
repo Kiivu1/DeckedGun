@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 // Pantalla de carga con barra. Se crea sola, cambia de escena y se quita cuando todo está listo
 // (en la escena del juego, cuando también ha cargado el mapa). Uso: PantallaCarga.Cargar("SampleScene")
+// También puede tapar otro trabajo, como el cambio de mapa: PantallaCarga.Tapar(corrutina)
 public class PantallaCarga : MonoBehaviour
 {
     private const float Fundido = 0.25f;
@@ -21,6 +22,7 @@ public class PantallaCarga : MonoBehaviour
         "En La Cámara Acorazada, cada luz que enciendes abre otra puerta.",
         "En El Gran Casino, reúne los cuatro ases y llévalos a la ruleta.",
         "La partida se guarda sola al acabar cada ronda.",
+        "El jefe de la última ronda tiene la llave de la puerta dorada.",
     };
 
     private static PantallaCarga actual;
@@ -32,11 +34,22 @@ public class PantallaCarga : MonoBehaviour
 
     public static void Cargar(string escena)
     {
-        if (actual != null) return;
+        if (Crear()) actual.StartCoroutine(actual.Proceso(escena));
+    }
+
+    // Se pone, hace el trabajo y se quita
+    public static void Tapar(IEnumerator trabajo)
+    {
+        if (Crear()) actual.StartCoroutine(actual.ProcesoTapado(trabajo));
+    }
+
+    static bool Crear()
+    {
+        if (actual != null) return false;
         actual = new GameObject("PantallaCarga").AddComponent<PantallaCarga>();
         DontDestroyOnLoad(actual.gameObject);
         actual.CrearUI();
-        actual.StartCoroutine(actual.Proceso(escena));
+        return true;
     }
 
     // Con tiempo real: puede empezar con el juego en pausa
@@ -63,6 +76,30 @@ public class PantallaCarga : MonoBehaviour
             yield return null;
         }
 
+        yield return Quitar();
+    }
+
+    IEnumerator ProcesoTapado(IEnumerator trabajo)
+    {
+        yield return Fundir(0f, 1f);
+        bool hecho = false;
+        StartCoroutine(Hacer());
+        IEnumerator Hacer()
+        {
+            yield return trabajo;
+            hecho = true;
+        }
+
+        for (float t = 0f; !hecho || t < TiempoMinimo; t += Time.unscaledDeltaTime)
+        {
+            Progreso(Mathf.Min(0.95f, t / TiempoMinimo));
+            yield return null;
+        }
+        yield return Quitar();
+    }
+
+    IEnumerator Quitar()
+    {
         Progreso(1f);
         yield return Fundir(1f, 0f);
         actual = null;
