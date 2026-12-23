@@ -6,9 +6,9 @@ public enum WeaponType
     Gunny,     //1 DMG
     Gun,        //3 DMG
     Revolver,   //5 DMG
-    Shotgun,    //THE SHOTGUN
+    Shotgun,    //15 DMG repartido entre los perdigones
     Cannon,     //20 DMG
-    Boomerang  //2 DMG PIRCING
+    Boomerang  //5 DMG, atraviesa enemigos
 }
 
 // Tipo de munición. Las armas con el mismo tipo comparten las balas de reserva

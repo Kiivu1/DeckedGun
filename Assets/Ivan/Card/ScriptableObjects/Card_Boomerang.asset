@@ -18,7 +18,7 @@ MonoBehaviour:
   cardValue: 100
   cardAmmoBase: 1
   bulletPrefab: {fileID: 7321786511380070533, guid: 584201bfd584824418353021093f5f70, type: 3}
-  damage: 10
+  damage: 5
   initialReserveAmmo: -1
   tamanoCargador: 1
   tiempoRecarga: 0.2

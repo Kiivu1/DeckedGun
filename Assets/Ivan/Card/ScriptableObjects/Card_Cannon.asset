@@ -15,7 +15,7 @@ MonoBehaviour:
   cardName: Cannon
   cardDesc: Fires one cannonball and reloads after each shot.
   cardSprite: {fileID: 21300000, guid: 82c61260648cdf6668b6c5f4fbab25ec, type: 3}
-  cardValue: 10
+  cardValue: 120
   cardAmmoBase: 2
   bulletPrefab: {fileID: 7321786511380070533, guid: 83fdf857f0553fd4a946a79ede63b09d, type: 3}
   damage: 20
