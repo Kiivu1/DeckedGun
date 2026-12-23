@@ -17,21 +17,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Mapas/Mapa_GranCasino.unity
     guid: 5038a6ecc1bf04446b3c104be73c633d
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Mapa_LaArena.unity
-    guid: 1f3533d19cca09d4183d676395d40eed
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Mapa_ElLaberinto.unity
-    guid: 27bd9d8c0eddfe140a358850df273cc2
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Mapa_LasAlturas.unity
-    guid: e2942936a65f354488e18867a66190b3
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Mapa_ElAnillo.unity
-    guid: 90059cb188351564787c519d436f5d92
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Mapa_LasFortalezas.unity
-    guid: 6fc0c9776bd48184a9d7c513942d1499
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
