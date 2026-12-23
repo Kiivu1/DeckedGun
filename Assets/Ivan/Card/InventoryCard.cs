@@ -300,6 +300,23 @@ public class InventoryCard : MonoBehaviour
         AnadirMunicionDeArma(carta);
     }
 
+    // Al continuar una partida guardada (GestorPartida): cambia el mazo y la reserva por los que había
+    public void Restaurar(List<CardInst> cartas, Dictionary<TipoMunicion, int> reserva, int elegida)
+    {
+        CancelarRecarga();
+        cardW.Clear();
+        cardDeck.Clear();
+        foreach (CardInst carta in cartas)
+        {
+            cardW.Add(carta.weapon);
+            cardDeck.Add(carta);
+        }
+
+        municion.Clear();
+        foreach (KeyValuePair<TipoMunicion, int> m in reserva) municion[m.Key] = m.Value;
+        armaElegida = Mathf.Clamp(elegida, 0, Mathf.Max(0, cardDeck.Count - 1));
+    }
+
     public void AddCardDebug()
     {
         AnadirCarta(debugCard);

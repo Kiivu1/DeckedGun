@@ -28,6 +28,7 @@ public class WaveManager : MonoBehaviour
     public event Action<int> OnWaveCompleted;
 
     public int CurrentWave => currentWave;
+    public int PrimeraOleada { get; set; } = 1;               // Más de 1 al continuar una partida guardada
     public WaveSpawnQueue Queue => queue;                     // Para la UI: Queue.Remaining, Queue.Alive
 
     void Awake()
@@ -93,7 +94,7 @@ public class WaveManager : MonoBehaviour
         yield return new WaitForSeconds(config.timeBeforeFirstWave);
         yield return new WaitUntil(() => bloqueos == 0); // Por ejemplo, mientras se carga el primer mapa
 
-        int waveNumber = 1;
+        int waveNumber = PrimeraOleada;
         while (true)
         {
             BeginWave(waveNumber);

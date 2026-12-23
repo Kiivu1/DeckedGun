@@ -735,6 +735,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &918273645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156072042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29849719a222fdc562b9f02d3da1715d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaloRojo
+  color: {r: 0.9, g: 0.04, b: 0.04, a: 0.32}
+  grosor: 0.03
 --- !u!1 &1051091232
 GameObject:
   m_ObjectHideFlags: 0
@@ -825,6 +839,7 @@ GameObject:
   - component: {fileID: 1156072044}
   - component: {fileID: 1156072043}
   - component: {fileID: 918273645}
+  - component: {fileID: 1156072045}
   m_Layer: 0
   m_Name: GestorMapas
   m_TagString: Untagged
@@ -851,7 +866,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8d4e3bb9e903e1e4fbe5855721434a59, type: 2}
   mapasBonus: []
   cartasAElegir: 3
+  rondasPorMapa: 5
+  rondasPorBonus: 1
   esperaTrasRonda: 1.5
+  saltarConK: 1
 --- !u!4 &1156072044
 Transform:
   m_ObjectHideFlags: 0
@@ -867,6 +885,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1156072045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156072042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe85579d36e36f94c9d339e7fc968993, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorPartida
+  armas:
+  - {fileID: 11400000, guid: ea9afda5c8ba25b138eca4c17004c00f, type: 2}
+  - {fileID: 11400000, guid: c2435034ba52e6bb3b0d25aebe869150, type: 2}
+  - {fileID: 11400000, guid: 634fda965663bf37da8cf02e51058099, type: 2}
+  - {fileID: 11400000, guid: 1d4d37247d1ed014fb3b36951fc7b8d4, type: 2}
+  - {fileID: 11400000, guid: 50aae8e0aa3c116ed876ad33e3e515d9, type: 2}
+  - {fileID: 11400000, guid: bcc277bd51040bba999fa32ab31c7d21, type: 2}
 --- !u!1 &1783651986
 GameObject:
   m_ObjectHideFlags: 0
@@ -1534,20 +1571,6 @@ PrefabInstance:
       addedObject: {fileID: 1783651987}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
---- !u!114 &918273645
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1156072042}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29849719a222fdc562b9f02d3da1715d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaloRojo
-  color: {r: 0.9, g: 0.04, b: 0.04, a: 0.32}
-  grosor: 0.03
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

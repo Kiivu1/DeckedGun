@@ -12,6 +12,17 @@ public class ProgresoMapas : MonoBehaviour
     public int Nivel { get; private set; } = 1;
     private bool primerMapa = true;
 
+    public IEnumerable<string> Hechos => hechos;
+
+    // Al continuar una partida guardada, antes de entrar en su mapa: ese mapa no vuelve a subir el nivel
+    public void Restaurar(int nivel, IEnumerable<string> claves)
+    {
+        Nivel = Mathf.Max(1, nivel);
+        primerMapa = true;
+        hechos.Clear();
+        hechos.UnionWith(claves);
+    }
+
     public void EntrarEnMapaNormal()
     {
         if (primerMapa) primerMapa = false;

@@ -42,6 +42,12 @@ public class SelectorMapas : MonoBehaviour
     private bool esperandoCartas; // Ha acabado la última ronda y las cartas están a punto de salir
 
     public CardMapa MapaActual => cartaActual;
+    public bool Cargando => cargando;
+    public int RondasEnMapa => rondasEnMapa;
+    public int RondasAlEntrar { get; set; } // Al continuar una partida guardada: las que ya se habían jugado en el primer mapa
+
+    // Al terminar de cargar un mapa
+    public event System.Action AlCambiarMapa;
 
     void Awake()
     {
@@ -95,13 +101,14 @@ public class SelectorMapas : MonoBehaviour
     void AlAcabarRonda(int ronda)
     {
         rondasEnMapa++;
-        int limite = mapasBonus.Contains(cartaActual) ? rondasPorBonus : rondasPorMapa;
-        if (rondasEnMapa < limite) return; // Se sigue en el mismo mapa
+        if (!MapaTerminado()) return; // Se sigue en el mismo mapa
 
         oleadas.BloquearSiguienteOleada(); // La siguiente oleada espera a que elijas mapa
         esperandoCartas = true;
         StartCoroutine(AbrirTrasEspera());
     }
+
+    bool MapaTerminado() => rondasEnMapa >= (mapasBonus.Contains(cartaActual) ? rondasPorBonus : rondasPorMapa);
 
     IEnumerator AbrirTrasEspera()
     {
@@ -179,7 +186,8 @@ public class SelectorMapas : MonoBehaviour
         yield return SceneManager.LoadSceneAsync(carta.escena, LoadSceneMode.Additive);
         escenaActual = carta.escena;
         cartaActual = carta;
-        rondasEnMapa = 0;
+        rondasEnMapa = RondasAlEntrar;
+        RondasAlEntrar = 0;
 
         MapaJugable mapa = BuscarMapa(SceneManager.GetSceneByName(carta.escena));
         if (mapa == null)
@@ -193,6 +201,15 @@ public class SelectorMapas : MonoBehaviour
         }
 
         cargando = false;
+        AlCambiarMapa?.Invoke();
+
+        // Partida guardada justo cuando tocaba elegir mapa: se elige ahora y la oleada sigue esperando
+        if (MapaTerminado())
+        {
+            Abrir();
+            yield break;
+        }
+
         BloquearJugador(false);
         if (oleadas != null) oleadas.DesbloquearSiguienteOleada();
     }

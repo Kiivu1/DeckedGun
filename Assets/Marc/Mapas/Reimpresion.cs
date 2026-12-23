@@ -50,15 +50,20 @@ public class Reimpresion : MonoBehaviour
     {
         if (EnMarcha || carta == null || carta.weapon == null || EstaReimpresa(carta.weapon)) return;
 
+        // La mejora es inmediata; lo demás es solo animación, así no se pierde si se cambia de mapa a medias
+        Mejorar(carta, multiplicador);
+        StartCoroutine(Imprimir());
+    }
+
+    // También la usa GestorPartida al continuar una partida
+    public static void Mejorar(CardInst carta, float multiplicador)
+    {
         CardWeapon mejorada = Instantiate(carta.weapon);
         mejorada.name = carta.weapon.name + " (reimpresa)";
         mejorada.cardName = $"<color=#FFD54A>{carta.weapon.cardName} x{multiplicador:0.#}</color>";
         mejorada.damage *= multiplicador;
         originales[mejorada] = carta.weapon;
-
-        // La mejora es inmediata; lo demás es solo animación, así no se pierde si se cambia de mapa a medias
         carta.weapon = mejorada;
-        StartCoroutine(Imprimir());
     }
 
     IEnumerator Imprimir()

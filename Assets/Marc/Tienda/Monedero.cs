@@ -28,6 +28,14 @@ public class Monedero : MonoBehaviour
         Monedas = monedasIniciales;
     }
 
+    // Al continuar una partida guardada (GestorPartida)
+    public void Restaurar(int monedas, int puntos)
+    {
+        Monedas = Mathf.Max(0, monedas);
+        Puntos = Mathf.Max(0, puntos);
+        AlCambiarMonedas?.Invoke(Monedas);
+    }
+
     // Intenta gastar monedas. Devuelve false si no hay suficientes
     public bool Gastar(int cantidad)
     {

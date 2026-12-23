@@ -59,6 +59,7 @@ public class BuffsJugador : MonoBehaviour
     }
 
     public bool Activo(TipoBuff tipo) => finales.ContainsKey(tipo);
+    public float Restante(TipoBuff tipo) => finales.TryGetValue(tipo, out float fin) ? Mathf.Max(0f, fin - Time.time) : 0f;
 
     void Awake()
     {
