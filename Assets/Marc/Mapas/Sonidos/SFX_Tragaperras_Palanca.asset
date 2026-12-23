@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: SFX_Tragaperras_Palanca
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: ba8875e07e31436abee920248040f1e1, type: 3}
+  - {fileID: 8300000, guid: fb23278bddd56991e3cb91e4f7f4cfd2, type: 3}
   category: 2
   outputOverride: {fileID: 0}
   volume: 0.8
-  pitchRange: {x: 0.75, y: 0.79}
+  pitchRange: {x: 0.97, y: 1.03}
   spatial: 1
   minDistance: 3
   maxDistance: 25
-  maxSimultaneous: 3
-  minInterval: 0
+  maxSimultaneous: 1
+  minInterval: 0.08

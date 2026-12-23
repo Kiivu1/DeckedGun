@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: SFX_PuertaGolpe
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: a0cc81a143cb4eb59187478d59e3da3e, type: 3}
+  - {fileID: 8300000, guid: ef03695bc80d8e1d4899f0514277b320, type: 3}
+  - {fileID: 8300000, guid: 0f20ca6be22b091b7c6c4c06d62aa1a1, type: 3}
+  - {fileID: 8300000, guid: 5a0fc0c9d4a78a19ed82460c578d3967, type: 3}
   category: 2
   outputOverride: {fileID: 0}
   volume: 1
-  pitchRange: {x: 0.6, y: 0.75}
+  pitchRange: {x: 0.92, y: 1.08}
   spatial: 1
   minDistance: 3
-  maxDistance: 30
+  maxDistance: 35
   maxSimultaneous: 3
   minInterval: 0.08

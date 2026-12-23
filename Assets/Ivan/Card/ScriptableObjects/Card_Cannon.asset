@@ -29,4 +29,4 @@ MonoBehaviour:
   projectilesPerShot: 1
   baseSpreadAngle: 0
   spreadAngle: 0
-  shootSound: {fileID: 0}
+  shootSound: {fileID: 11400000, guid: 26e7fd1589299ece911020b9dcd5f538, type: 2}

@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: SFX_Tragaperras_Parada
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: 8919405e63a34197911eb2bc99b3b744, type: 3}
+  - {fileID: 8300000, guid: 837acb5b07ee9702821be14ad35745d2, type: 3}
   category: 2
   outputOverride: {fileID: 0}
-  volume: 0.9
-  pitchRange: {x: 0.8, y: 0.84000003}
+  volume: 0.8
+  pitchRange: {x: 0.94, y: 1.06}
   spatial: 1
   minDistance: 3
   maxDistance: 25
   maxSimultaneous: 3
-  minInterval: 0
+  minInterval: 0.08

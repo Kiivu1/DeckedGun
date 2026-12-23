@@ -13,14 +13,13 @@ MonoBehaviour:
   m_Name: SFX_PuertaRota
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: 528c35696a794783b60464a5d54f9320, type: 3}
-  - {fileID: 8300000, guid: a1252afe87f24d61922b8b7e45bca0fa, type: 3}
+  - {fileID: 8300000, guid: eaf62fa1feb26fc0aab3a6ae0ec1448e, type: 3}
   category: 2
   outputOverride: {fileID: 0}
   volume: 1
-  pitchRange: {x: 0.5, y: 0.6}
+  pitchRange: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 3
-  maxDistance: 30
+  maxDistance: 45
   maxSimultaneous: 2
-  minInterval: 0
+  minInterval: 0.08

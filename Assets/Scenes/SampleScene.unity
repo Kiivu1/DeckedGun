@@ -824,6 +824,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1156072044}
   - component: {fileID: 1156072043}
+  - component: {fileID: 918273645}
   m_Layer: 0
   m_Name: GestorMapas
   m_TagString: Untagged
@@ -1537,6 +1538,20 @@ PrefabInstance:
       addedObject: {fileID: 1783651987}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
+--- !u!114 &918273645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156072042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29849719a222fdc562b9f02d3da1715d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaloRojo
+  color: {r: 0.9, g: 0.04, b: 0.04, a: 0.32}
+  grosor: 0.03
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -39805,8 +39805,8 @@ MonoBehaviour:
   centroZona: {x: 0, y: 3.85, z: 0}
   tamanoZona: {x: 7, y: 7.7, z: 8.05}
   danoJugador: 40
-  sonidoAviso: {fileID: 11400000, guid: 42b5ecc599b3bde4d952f21cc13901a9, type: 2}
-  sonidoGolpe: {fileID: 11400000, guid: 20ef2f8a19919fe43845a52f8c048a42, type: 2}
+  sonidoAviso: {fileID: 11400000, guid: f0c30242e19467a4e1ab870e7c138a1e, type: 2}
+  sonidoGolpe: {fileID: 11400000, guid: ff7dd12949c45318c1566253b48a7413, type: 2}
   pilotoApagado: {r: 0.25, g: 0.03, b: 0.04, a: 1}
   pilotoEncendido: {r: 1, g: 0.12, b: 0.08, a: 1}
 --- !u!4 &1187002002
@@ -51656,6 +51656,8 @@ MonoBehaviour:
   tablones: {fileID: 0}
   restos: {fileID: 0}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1545481203
@@ -52649,6 +52651,8 @@ MonoBehaviour:
   anillo: {fileID: 0}
   cajaFuerte: {fileID: 0}
   distanciaUso: 2.5
+  sonidoLuz: {fileID: 11400000, guid: d6e9029a9ebd739f5f267e7cd13ba2c5, type: 2}
+  sonidoEnergia: {fileID: 11400000, guid: 4d672f0cd6d29ce3f66a5124430a5bdd, type: 2}
 --- !u!114 &1564513428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56289,6 +56293,8 @@ MonoBehaviour:
   tablones: {fileID: 1762078639}
   restos: {fileID: 706596729}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1689968062
@@ -61095,6 +61101,8 @@ MonoBehaviour:
   tablones: {fileID: 849318121}
   restos: {fileID: 363666090}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1793159520
@@ -65667,6 +65675,8 @@ MonoBehaviour:
   tablones: {fileID: 1558853037}
   restos: {fileID: 1821204904}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1929748836
@@ -72725,6 +72735,8 @@ MonoBehaviour:
   tablones: {fileID: 0}
   restos: {fileID: 0}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!208 &2114852470
@@ -73621,6 +73633,8 @@ MonoBehaviour:
   tablones: {fileID: 597192439}
   restos: {fileID: 2121404884}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &2127998095

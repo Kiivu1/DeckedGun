@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: SFX_Reimpresion
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: 12a918b214f446cc83901cf8b614289f, type: 3}
+  - {fileID: 8300000, guid: 870cab3b9a7c2e82940d16f092af3c31, type: 3}
   category: 2
   outputOverride: {fileID: 0}
-  volume: 1
-  pitchRange: {x: 0.6, y: 0.6}
+  volume: 0.9
+  pitchRange: {x: 1, y: 1}
   spatial: 1
   minDistance: 3
   maxDistance: 30
   maxSimultaneous: 1
-  minInterval: 0
+  minInterval: 0.08

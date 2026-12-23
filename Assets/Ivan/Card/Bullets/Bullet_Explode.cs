@@ -17,6 +17,7 @@ public class Bullet_Explode : BulletParent
     [SerializeField] private float explosionRadius = 100f;
 
     private bool hasExploded;
+    public SoundData sonidoExplosion; // Opcional
 
     private void Start()
     {
@@ -90,6 +91,7 @@ public class Bullet_Explode : BulletParent
         if (hasExploded) return;
 
         hasExploded = true;
+        AudioManager.PlayAt(sonidoExplosion, impactPoint);
 
         // Schedule removal before calling external damage handlers.
         Destroy(gameObject);

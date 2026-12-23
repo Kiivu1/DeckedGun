@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: SFX_Tragaperras_PremioGordo
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: 12a918b214f446cc83901cf8b614289f, type: 3}
+  - {fileID: 8300000, guid: 623da2ece84533beb3ab3cd63abcec21, type: 3}
   category: 2
   outputOverride: {fileID: 0}
-  volume: 1
-  pitchRange: {x: 1.1, y: 1.14}
+  volume: 0.9
+  pitchRange: {x: 1, y: 1}
   spatial: 1
   minDistance: 3
-  maxDistance: 25
-  maxSimultaneous: 3
-  minInterval: 0
+  maxDistance: 40
+  maxSimultaneous: 1
+  minInterval: 0.08

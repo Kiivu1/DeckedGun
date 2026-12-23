@@ -24,7 +24,9 @@ public class PuertaMapa : MonoBehaviour
     public GameObject restos;            // Trozos en el suelo mientras está rota (fuera de la puerta, para que no se hundan con ella)
 
     [Header("Sonidos (opcional)")]
-    public SoundData sonidoMover;        // Al abrirse y al cerrarse
+    public SoundData sonidoMover;        // Al abrirse
+    public SoundData sonidoCerrar;
+    public SoundData sonidoArreglar;
     public SoundData sonidoGolpe;
     public SoundData sonidoRotura;
 
@@ -73,13 +75,13 @@ public class PuertaMapa : MonoBehaviour
 
         // Se puede pasar desde el primer momento, aunque todavía se esté hundiendo
         Bloquear(false);
-        Mover(false, alInstante);
+        Mover(false, alInstante, sonidoMover);
     }
 
     public void Cerrar()
     {
         if (!SePuedeCerrar) return;
-        Mover(true, false);
+        Mover(true, false, sonidoCerrar);
     }
 
     // Con la vida al máximo y cerrada
@@ -90,7 +92,7 @@ public class PuertaMapa : MonoBehaviour
         Vida = vidaMaxima;
         if (tablones != null) tablones.SetActive(true);
         ActualizarAspecto();
-        Mover(true, false);
+        Mover(true, false, sonidoArreglar);
     }
 
     // Golpe de un enemigo
@@ -169,7 +171,7 @@ public class PuertaMapa : MonoBehaviour
         }
     }
 
-    void Mover(bool cerrar, bool alInstante)
+    void Mover(bool cerrar, bool alInstante, SoundData sonido)
     {
         StopAllCoroutines();
         if (alInstante || duracionApertura <= 0f)
@@ -177,15 +179,15 @@ public class PuertaMapa : MonoBehaviour
             transform.position = cerrar ? posCerrada : PosHundida();
             Terminar(cerrar);
         }
-        else StartCoroutine(Moverse(cerrar));
+        else StartCoroutine(Moverse(cerrar, sonido));
     }
 
     Vector3 PosHundida() => posCerrada + Vector3.down * (Tamano.y + 0.1f);
 
-    IEnumerator Moverse(bool cerrar)
+    IEnumerator Moverse(bool cerrar, SoundData sonido)
     {
         EnMovimiento = true;
-        AudioManager.PlayAt(sonidoMover, posCerrada);
+        AudioManager.PlayAt(sonido, posCerrada);
         Mostrar(true);
         Vector3 inicio = cerrar ? PosHundida() : posCerrada;
         Vector3 fin = cerrar ? posCerrada : PosHundida();

@@ -55,6 +55,10 @@ public class ZonasMapa : MonoBehaviour
     public CajaFuerte cajaFuerte;             // Vacío si el mapa no tiene
     [Min(0f)] public float distanciaUso = 2.5f; // A cuántos metros se puede usar una puerta o el interruptor
 
+    [Header("Sonidos (opcional)")]
+    public SoundData sonidoLuz;
+    public SoundData sonidoEnergia;
+
     private MapaJugable mapa;
     private WaveManager oleadas;
     private GameObject jugador;
@@ -236,7 +240,7 @@ public class ZonasMapa : MonoBehaviour
 
         ActualizarSpawns();
         Avisar("Energía activada");
-        AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
+        AudioManager.Play(sonidoEnergia);
     }
 
     void EncenderLuz(LuzSala luz)
@@ -256,7 +260,7 @@ public class ZonasMapa : MonoBehaviour
 
         ActualizarSpawns();
         Avisar($"Luz encendida ({encendidas} de {luces.Count}): se abre otra puerta");
-        AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
+        AudioManager.Play(sonidoLuz);
     }
 
     void PonerLuz(LuzSala luz, bool si)

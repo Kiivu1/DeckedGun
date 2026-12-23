@@ -22349,9 +22349,9 @@ MonoBehaviour:
   tiempoGirar: 3.2
   tiempoBajar: 1.8
   recarga: 15
-  sonidoAlarma: {fileID: 11400000, guid: 42b5ecc599b3bde4d952f21cc13901a9, type: 2}
-  sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
-  sonidoCerrar: {fileID: 11400000, guid: 20ef2f8a19919fe43845a52f8c048a42, type: 2}
+  sonidoAlarma: {fileID: 11400000, guid: 709bf7496405e7008bfbad4d4eff1d29, type: 2}
+  sonidoMover: {fileID: 11400000, guid: cddd8c7bd608ee0756ed95ba94f0e44a, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: 6b7b53a9ff2abada7358a667ac76ac7e, type: 2}
   pilotoApagado: {r: 0.25, g: 0.03, b: 0.04, a: 1}
   pilotoEncendido: {r: 1, g: 0.12, b: 0.08, a: 1}
 --- !u!4 &399042970
@@ -33948,6 +33948,8 @@ MonoBehaviour:
   tablones: {fileID: 588758456}
   restos: {fileID: 1133212523}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &622629508
@@ -44050,8 +44052,8 @@ MonoBehaviour:
   - {fileID: 930782948}
   - {fileID: 1289391022}
   - {fileID: 899690500}
-  sonidoAbrir: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
-  sonidoRecoger: {fileID: 11400000, guid: 456ee99a7bc7c6341952016938a401cb, type: 2}
+  sonidoAbrir: {fileID: 11400000, guid: 962aa84490a170b55deca159a5e00605, type: 2}
+  sonidoRecoger: {fileID: 11400000, guid: 7ee9014b7a5e52798907515ada7238a1, type: 2}
   pilotoApagado: {r: 0.12, g: 0.1, b: 0.05, a: 1}
   pilotoEncendido: {r: 1, g: 0.8, b: 0.25, a: 1}
 --- !u!4 &830992022
@@ -45635,6 +45637,8 @@ MonoBehaviour:
   tablones: {fileID: 2112460378}
   restos: {fileID: 1838533656}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &855906012
@@ -51314,6 +51318,8 @@ MonoBehaviour:
   tablones: {fileID: 123627378}
   restos: {fileID: 268327130}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &948381405
@@ -61808,6 +61814,8 @@ MonoBehaviour:
   tablones: {fileID: 1597436014}
   restos: {fileID: 62749144}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1139580827
@@ -87816,6 +87824,8 @@ MonoBehaviour:
   anillo: {fileID: 399042969}
   cajaFuerte: {fileID: 830992021}
   distanciaUso: 2.5
+  sonidoLuz: {fileID: 11400000, guid: d6e9029a9ebd739f5f267e7cd13ba2c5, type: 2}
+  sonidoEnergia: {fileID: 11400000, guid: 4d672f0cd6d29ce3f66a5124430a5bdd, type: 2}
 --- !u!114 &1564513428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93898,6 +93908,8 @@ MonoBehaviour:
   tablones: {fileID: 2052450986}
   restos: {fileID: 602814195}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &1655854664
@@ -100776,6 +100788,8 @@ MonoBehaviour:
   tablones: {fileID: 75153547}
   restos: {fileID: 1524949234}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!4 &1789648285
@@ -112164,6 +112178,8 @@ MonoBehaviour:
   tablones: {fileID: 75817140}
   restos: {fileID: 1375822484}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &2023071505
@@ -118177,6 +118193,8 @@ MonoBehaviour:
   tablones: {fileID: 524451172}
   restos: {fileID: 1581607263}
   sonidoMover: {fileID: 11400000, guid: f82ee929c061cb3469076632d36a3ac7, type: 2}
+  sonidoCerrar: {fileID: 11400000, guid: cec6bda8947f517a216a9b530b599a3f, type: 2}
+  sonidoArreglar: {fileID: 11400000, guid: f46a3daa44998ca74bed730cd7db0327, type: 2}
   sonidoGolpe: {fileID: 11400000, guid: eb21a4bced3419548b5aa58cc3872abb, type: 2}
   sonidoRotura: {fileID: 11400000, guid: 31dd341b4b4686d4e80f9810bbed97a0, type: 2}
 --- !u!1 &2107889400

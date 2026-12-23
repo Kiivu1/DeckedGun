@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: SFX_Trampilla
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   clips:
-  - {fileID: 8300000, guid: ba8875e07e31436abee920248040f1e1, type: 3}
+  - {fileID: 8300000, guid: 527a33277ba50aca58b0a45a70f70b6b, type: 3}
   category: 2
   outputOverride: {fileID: 0}
-  volume: 0.7
-  pitchRange: {x: 0.7, y: 0.85}
+  volume: 0.8
+  pitchRange: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 3
-  maxDistance: 30
+  maxDistance: 28
   maxSimultaneous: 3
-  minInterval: 0.1
+  minInterval: 0.08
