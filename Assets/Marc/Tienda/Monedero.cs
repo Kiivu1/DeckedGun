@@ -7,7 +7,7 @@ using UnityEngine;
 public class Monedero : MonoBehaviour
 {
     [Header("Monedas")]
-    public int monedasIniciales = 25;
+    public int monedasIniciales = 100;
 
     [Header("Puntos")]
     [Min(1)] public int puntosPorPago = 20;  // Puntos que hay que juntar para cobrar

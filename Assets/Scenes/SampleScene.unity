@@ -5753,10 +5753,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5300000000000000021, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
-      propertyPath: monedasIniciales
-      value: 20000
-      objectReference: {fileID: 0}
     - target: {fileID: 5701288145509431090, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
       propertyPath: m_BlockingMask.m_Bits
       value: 0
