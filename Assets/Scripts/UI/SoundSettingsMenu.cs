@@ -105,7 +105,7 @@ public class SoundSettingsMenu : MonoBehaviour
         if (!openWithEscape || !GameInput.Pause.WasPressedThisFrame()) return;
 
         if (isOpen) Close();
-        else if (!IsShopOpen()) Open();
+        else if (!IsShopOpen() && !IsLoading()) Open();
     }
 
     public static void Open()
@@ -188,6 +188,18 @@ public class SoundSettingsMenu : MonoBehaviour
         foreach (Tienda tienda in FindObjectsByType<Tienda>(FindObjectsSortMode.None))
         {
             if (tienda.EstaAbierta) return true;
+        }
+        return false;
+    }
+
+    // Mientras se carga una escena o un mapa, la carga pausa el juego y lo reanuda al acabar. Si el menú se abriera
+    // entonces, guardaría esa pausa y al cerrarse la volvería a poner: el juego se quedaría congelado
+    static bool IsLoading()
+    {
+        if (PantallaCarga.Activa) return true;
+        foreach (SelectorMapas selector in FindObjectsByType<SelectorMapas>(FindObjectsSortMode.None))
+        {
+            if (selector.Cargando) return true;
         }
         return false;
     }
