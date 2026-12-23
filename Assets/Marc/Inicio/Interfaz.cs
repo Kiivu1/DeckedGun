@@ -97,7 +97,7 @@ public static class Interfaz
 
     // Una casilla que se pulsa: panel oscuro con un texto y, abajo, una etiqueta (el precio, "Elegir"...) que es lo que se ilumina
     public static Button Casilla(Transform padre, string nombre, string contenido, float letra, string enEtiqueta, Sprite dibujo,
-        out TMP_Text texto, out TMP_Text etiqueta)
+        out TMP_Text texto, out TMP_Text etiqueta, Sprite icono = null)
     {
         const float Alto = 48f, Margen = 8f;
         Image panel = Imagen(padre, nombre, Oscuro, Vector2.zero, Vector2.zero);
@@ -106,6 +106,20 @@ public static class Interfaz
         Estirar(texto.rectTransform);
         texto.rectTransform.offsetMin = new Vector2(Margen, Alto + Margen);
         texto.rectTransform.offsetMax = new Vector2(-Margen, -Margen);
+
+        // A la izquierda y con el alto de la casilla. Las cartas miden 4 x 5
+        if (icono != null)
+        {
+            Image carta = Imagen(panel.transform, "Icono", Color.white, Vector2.zero, Vector2.zero);
+            carta.sprite = icono;
+            carta.preserveAspect = true;
+            RectTransform rtCarta = carta.rectTransform;
+            rtCarta.anchorMin = Vector2.zero;
+            rtCarta.anchorMax = new Vector2(0.33f, 1f);
+            rtCarta.offsetMin = new Vector2(Margen, Alto + Margen * 2f);
+            rtCarta.offsetMax = new Vector2(0f, -Margen);
+            texto.rectTransform.anchorMin = new Vector2(0.33f, 0f);
+        }
 
         Image fondo = Dibujar(Imagen(panel.transform, "Etiqueta", Color.white, Vector2.zero, Vector2.zero), dibujo, 2.4f);
         RectTransform rt = fondo.rectTransform;

@@ -967,7 +967,7 @@ MonoBehaviour:
   monedasTrio: 15
   monedasDiamantes: 40
   monedasSietes: 100
-  duracionBuff: 150
+  duracionBuff: 30
   monedasCanonRepetido: 500
   cartaCanon: {fileID: 11400000, guid: 1d4d37247d1ed014fb3b36951fc7b8d4, type: 2}
   rodillos:

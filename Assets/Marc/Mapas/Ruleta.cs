@@ -32,7 +32,7 @@ public class Ruleta : MonoBehaviour
     [Header("Premios")]
     public Vector3 centroSalon = new Vector3(0f, 3f, 0f);    // Zona que quema el rojo, respecto a este objeto
     public Vector3 tamanoSalon = new Vector3(78f, 10f, 42f);
-    [Min(0f)] public float duracionBuff = 60f;
+    [Min(0f)] public float duracionBuff = 30f;
     [Min(0)] public int monedasVerde = 200;
 
     [Header("Sonidos (opcional)")]

@@ -15,7 +15,7 @@ MonoBehaviour:
   cardName: Shotgun
   cardDesc: ... its a Shotgun. you point at a direction, then you point at the other
   cardSprite: {fileID: 21300000, guid: 4af210188d263ae8ab586ff4e4fda033, type: 3}
-  cardValue: 100
+  cardValue: 125
   cardAmmoBase: 5
   bulletPrefab: {fileID: 7321786511380070533, guid: 05e9d0dc38faa1657a285b9bde193de9, type: 3}
   damage: 15
