@@ -85,7 +85,17 @@ public static class GameInput
     {
         blockers.RemoveWhere(o => o == null); // Un menú destruido (por ejemplo, al recargar la escena) ya no bloquea
 
-        InputActionMap player = InputSystem.actions != null ? InputSystem.actions.FindActionMap("Player") : null;
+        InputActionAsset asset = InputSystem.actions;
+        if (asset == null) return;
+
+        // System (pausa, saltar vídeo, invencible) y UI siempre activos. En el editor Unity activa solas todas las
+        // acciones del proyecto, pero en el build no: sin esto, en el build solo funcionaría el mapa Player
+        foreach (InputActionMap map in asset.actionMaps)
+        {
+            if (map.name != "Player" && !map.enabled) map.Enable();
+        }
+
+        InputActionMap player = asset.FindActionMap("Player");
         if (player == null) return;
 
         if (blockers.Count > 0) player.Disable();
