@@ -18,6 +18,7 @@ public class Tienda : MonoBehaviour
         public TipoMunicion tipo;
         [Min(1)] public int balas = 10;
         [Min(0)] public int precio = 20;
+        public Sprite icono;             // La carta del arma que las usa
     }
 
     // Una mejora temporal que se vende en la tienda
@@ -26,7 +27,8 @@ public class Tienda : MonoBehaviour
     {
         public TipoBuff tipo;
         [Min(0)] public int precio = 50;
-        [Min(1f)] public float segundos = 150f;
+        [Min(1f)] public float segundos = 30f;
+        public Sprite icono;
     }
 
     [Header("Productos")]
@@ -34,20 +36,21 @@ public class Tienda : MonoBehaviour
 
     public List<PaqueteMunicion> municion = new List<PaqueteMunicion>()
     {
-        new PaqueteMunicion { tipo = TipoMunicion.Gun,       balas = 12, precio = 15 },
-        new PaqueteMunicion { tipo = TipoMunicion.Revolver,  balas = 6,  precio = 20 },
-        new PaqueteMunicion { tipo = TipoMunicion.Cartuchos, balas = 5,  precio = 25 },
+        new PaqueteMunicion { tipo = TipoMunicion.Gun,       balas = 24, precio = 15 },
+        new PaqueteMunicion { tipo = TipoMunicion.Revolver,  balas = 18, precio = 20 },
+        new PaqueteMunicion { tipo = TipoMunicion.Cartuchos, balas = 8,  precio = 25 },
+        new PaqueteMunicion { tipo = TipoMunicion.Cannonball, balas = 3, precio = 40 },
     };
 
     // El doble de monedas no se vende: solo toca en la tragaperras
     public List<BuffEnVenta> buffs = new List<BuffEnVenta>()
     {
-        new BuffEnVenta { tipo = TipoBuff.Velocidad,      precio = 40 },
-        new BuffEnVenta { tipo = TipoBuff.Regeneracion,   precio = 50 },
-        new BuffEnVenta { tipo = TipoBuff.CargadorLleno,  precio = 60 },
+        new BuffEnVenta { tipo = TipoBuff.Velocidad,      precio = 35 },
+        new BuffEnVenta { tipo = TipoBuff.Regeneracion,   precio = 40 },
+        new BuffEnVenta { tipo = TipoBuff.CargadorLleno,  precio = 45 },
     };
 
-    [Min(0)] public int extraBuffPorMapa = 10; // Lo que sube el precio de cada buff por cada mapa superado
+    [Min(0)] public int extraBuffPorMapa = 0;  // Lo que sube el precio de cada buff por cada mapa superado
 
     [Header("Opciones")]
     public bool pausarJuego = true;      // Congela el juego (enemigos incluidos) mientras la tienda está abierta
@@ -238,7 +241,7 @@ public class Tienda : MonoBehaviour
         if (monedero.Gastar(paquete.precio))
         {
             inventario.AnadirMunicion(paquete.tipo, paquete.balas);
-            textoMensaje.text = $"Has comprado {paquete.balas} balas de {paquete.tipo}";
+            textoMensaje.text = $"Has comprado {paquete.balas} balas de {Nombre(paquete.tipo)}";
             AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
         }
         else
@@ -294,6 +297,18 @@ public class Tienda : MonoBehaviour
         return false;
     }
 
+    bool TieneArmaDe(TipoMunicion tipo)
+    {
+        if (inventario == null) return false;
+        foreach (CardInst c in inventario.Mazo)
+        {
+            if (c != null && c.weapon != null && c.weapon.tipoMunicion == tipo) return true;
+        }
+        return false;
+    }
+
+    static string Nombre(TipoMunicion tipo) => tipo == TipoMunicion.Cannonball ? "Cañón" : tipo.ToString();
+
     void ActualizarUI()
     {
         int monedas = monedero != null ? monedero.Monedas : 0;
@@ -309,6 +324,8 @@ public class Tienda : MonoBehaviour
 
         foreach (var (paquete, boton) in casillasMunicion)
         {
+            // El cañón solo toca en la tragaperras: hasta entonces no se enseñan sus balas
+            boton.gameObject.SetActive(paquete.tipo != TipoMunicion.Cannonball || TieneArmaDe(paquete.tipo));
             boton.interactable = monedas >= paquete.precio;
         }
 
@@ -405,7 +422,7 @@ public class Tienda : MonoBehaviour
         rejilla.transform.SetParent(ventana, false);
         Interfaz.Arriba((RectTransform)rejilla.transform, arriba, new Vector2(1240f, alto));
 
-        rejilla.cellSize = new Vector2(230f, alto);
+        rejilla.cellSize = new Vector2(295f, alto);
         rejilla.spacing = new Vector2(20f, 20f);
         rejilla.childAlignment = TextAnchor.UpperCenter;
         return rejilla.transform;
@@ -416,7 +433,7 @@ public class Tienda : MonoBehaviour
     {
         string reserva = carta.municionInfinita ? "∞" : (carta.tamanoCargador * CardInst.RecargasIniciales).ToString();
         Button boton = CrearBotonCasilla(padre, carta.cardName,
-            $"{carta.cardName}\n<size=19>Balas: {carta.tamanoCargador} + {reserva}\nMunición: {carta.tipoMunicion}\nDaño: {carta.damage}</size>", carta.cardValue);
+            $"{carta.cardName}\n<size=21>Daño: {carta.damage:0.#}\nBalas: {carta.tamanoCargador} + {reserva}</size>", carta.cardValue, carta.cardSprite);
         boton.onClick.AddListener(() => Comprar(carta));
 
         casillas.Add((carta, boton));
@@ -425,7 +442,7 @@ public class Tienda : MonoBehaviour
     // Una casilla de munición: tipo, cuántas balas trae y precio
     void CrearCasillaMunicion(PaqueteMunicion paquete, Transform padre)
     {
-        Button boton = CrearBotonCasilla(padre, paquete.tipo.ToString(), $"{paquete.tipo}\n<size=20>+{paquete.balas} balas</size>", paquete.precio);
+        Button boton = CrearBotonCasilla(padre, paquete.tipo.ToString(), $"{Nombre(paquete.tipo)}\n<size=20>+{paquete.balas} balas</size>", paquete.precio, paquete.icono);
         boton.onClick.AddListener(() => ComprarMunicion(paquete));
 
         casillasMunicion.Add((paquete, boton));
@@ -436,15 +453,15 @@ public class Tienda : MonoBehaviour
     {
         Button boton = Interfaz.Casilla(padre, buff.tipo.ToString(),
             $"{BuffsJugador.Nombre(buff.tipo)}\n<size=18>{BuffsJugador.Descripcion(buff.tipo)}\nDura {BuffsJugador.Tiempo(buff.segundos)}</size>",
-            26f, TextoPrecio(PrecioBuff(buff)), EstiloMenus.Actual.botonNaranja, out _, out TMP_Text precio);
+            22f, TextoPrecio(PrecioBuff(buff)), EstiloMenus.Actual.botonNaranja, out _, out TMP_Text precio, buff.icono);
         boton.onClick.AddListener(() => ComprarBuff(buff));
 
         casillasBuffs.Add((buff, boton, precio));
     }
 
-    static Button CrearBotonCasilla(Transform padre, string nombre, string contenido, int precio)
+    static Button CrearBotonCasilla(Transform padre, string nombre, string contenido, int precio, Sprite icono)
     {
-        return Interfaz.Casilla(padre, nombre, contenido, 28f, TextoPrecio(precio), EstiloMenus.Actual.botonNaranja, out _, out _);
+        return Interfaz.Casilla(padre, nombre, contenido, 28f, TextoPrecio(precio), EstiloMenus.Actual.botonNaranja, out _, out _, icono);
     }
 
     static string TextoPrecio(int precio) => $"{precio} monedas";

@@ -45971,7 +45971,7 @@ MonoBehaviour:
   girosParaAbrir: 4
   monedas: 40
   monedasPrimeraVez: 100
-  duracionBuff: 150
+  duracionBuff: 30
   puerta: {fileID: 1182872079}
   anguloAbierta: 110
   tiempoPuerta: 1
@@ -84241,27 +84241,38 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 50aae8e0aa3c116ed876ad33e3e515d9, type: 2}
   - {fileID: 11400000, guid: 634fda965663bf37da8cf02e51058099, type: 2}
   - {fileID: 11400000, guid: c2435034ba52e6bb3b0d25aebe869150, type: 2}
+  - {fileID: 11400000, guid: a7860348f1ab9084aa176fae6b0046ac, type: 2}
   municion:
   - tipo: 1
-    balas: 12
+    balas: 24
     precio: 15
+    icono: {fileID: 21300000, guid: 668bb3dfd5ff6bab18d5cbe510eeb3ea, type: 3}
   - tipo: 2
-    balas: 6
+    balas: 18
     precio: 20
+    icono: {fileID: 21300000, guid: 82b83ee8eb1c2a38e96dc4f305c767e4, type: 3}
   - tipo: 3
-    balas: 5
+    balas: 8
     precio: 25
+    icono: {fileID: 21300000, guid: 4af210188d263ae8ab586ff4e4fda033, type: 3}
+  - tipo: 4
+    balas: 3
+    precio: 40
+    icono: {fileID: 21300000, guid: 82c61260648cdf6668b6c5f4fbab25ec, type: 3}
   buffs:
   - tipo: 0
-    precio: 40
-    segundos: 150
+    precio: 35
+    segundos: 30
+    icono: {fileID: 21300000, guid: 163819e282ed8c849b4de9fb23b94480, type: 3}
   - tipo: 3
-    precio: 50
-    segundos: 150
+    precio: 40
+    segundos: 30
+    icono: {fileID: 21300000, guid: 17fcf13cca0982b4492c487e91b185cb, type: 3}
   - tipo: 1
-    precio: 60
-    segundos: 150
-  extraBuffPorMapa: 10
+    precio: 45
+    segundos: 30
+    icono: {fileID: 21300000, guid: 5ebb2a7f36b836c42aeddf2e0a07f3d3, type: 3}
+  extraBuffPorMapa: 0
   pausarJuego: 1
   alturaDeteccion: 1
 --- !u!65 &1474389123

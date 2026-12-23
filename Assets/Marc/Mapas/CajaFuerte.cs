@@ -13,7 +13,7 @@ public class CajaFuerte : MonoBehaviour
     // Menos de lo que cuesta abrirla pagando todos los giros, para que no salga a cuenta girar sin parar
     [Min(0)] public int monedas = 40;
     [Min(0)] public int monedasPrimeraVez = 100;
-    [Min(0f)] public float duracionBuff = 150f;
+    [Min(0f)] public float duracionBuff = 30f;
 
     [Header("Piezas")]
     public Transform puerta;                 // Gira sobre su eje Y (el objeto tiene que estar en la bisagra)
