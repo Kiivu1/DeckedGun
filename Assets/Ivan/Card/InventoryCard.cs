@@ -78,6 +78,12 @@ public class InventoryCard : MonoBehaviour
     public bool PuedeRecargar(CardInst carta)
     {
         if (carta == null || carta.weapon == null || carta.CargadorLleno) return false;
+
+        if (carta.weapon.weaponType == WeaponType.Boomerang)
+        {
+            return false;
+        }
+
         return carta.weapon.municionInfinita || GetMunicion(carta.weapon.tipoMunicion) > 0;
     }
 
@@ -108,19 +114,23 @@ public class InventoryCard : MonoBehaviour
         UpdateUI();
     }
 
-    // Las teclas 1-9 eligen el arma de esa casilla de la barra
+    // Las teclas 1-9 eligen el arma de esa casilla de la barra; la rueda del ratón (o la cruceta del mando)
+    // pasa a la siguiente o a la anterior. Controles en Assets/InputSystem_Actions.inputactions
     void ElegirArmaConTeclas()
     {
-        if (Keyboard.current == null) return;
-
-        for (int i = 0; i < 9; i++)
+        int casilla = GameInput.WeaponSlotPressed();
+        if (casilla >= 0)
         {
-            if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame)
-            {
-                ElegirArma(i);
-                return;
-            }
+            ElegirArma(casilla);
+            return;
         }
+
+        if (cardDeck.Count < 2) return;
+
+        if (GameInput.NextWeapon.WasPressedThisFrame())
+            ElegirArma((armaElegida + 1) % cardDeck.Count);
+        else if (GameInput.PreviousWeapon.WasPressedThisFrame())
+            ElegirArma((armaElegida - 1 + cardDeck.Count) % cardDeck.Count);
     }
 
     // Cambia al arma de esa posición, solo si hay una carta ahí
@@ -135,10 +145,10 @@ public class InventoryCard : MonoBehaviour
 
     // ---------- Recarga ----------
 
-    // La tecla R recarga el arma actual
+    // R (o el botón X del mando) recarga el arma actual
     void RecargarConTecla()
     {
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        if (GameInput.Reload.WasPressedThisFrame())
         {
             Recargar();
         }
@@ -281,6 +291,12 @@ public class InventoryCard : MonoBehaviour
         if (Recargando) CancelarRecarga();
 
         actual.currAmmo = Mathf.Max(0, actual.currAmmo - 1);
+
+        // The boomerang must return before recovering its ammo.
+        if (actual.weapon.weaponType == WeaponType.Boomerang)
+        {
+            return;
+        }
 
         if (actual.CargadorVacio)
         {

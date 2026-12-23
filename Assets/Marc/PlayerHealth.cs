@@ -14,6 +14,10 @@ public class PlayerHealth : MonoBehaviour
     public float tiempoInvencible = 0.5f;   // Segundos sin recibir daño tras un golpe (evita que varios golpes a la vez se sumen)
     public Color colorGolpe = Color.white;  // Color de la barra mientras dura la invencibilidad
 
+    [Header("Modo invencible (F1 / Select)")]
+    public bool modoInvencible = false;     // Mientras está activo no se recibe ningún daño
+    public Color colorModoInvencible = new Color(1f, 0.84f, 0.29f); // Color de la barra con el modo activo
+
     [Header("Plataformas")]
     public float danoPlataforma = 20f;
     public float esperaPlataforma = 1f;     // Segundos entre cada daño/curación de las plataformas
@@ -27,7 +31,7 @@ public class PlayerHealth : MonoBehaviour
     // Se lanza al morir el jugador
     public event Action OnPlayerDeath;
 
-    public bool EsInvencible => Time.time < finInvencibilidad;
+    public bool EsInvencible => modoInvencible || Time.time < finInvencibilidad;
 
     void Start()
     {
@@ -40,6 +44,26 @@ public class PlayerHealth : MonoBehaviour
             rellenoBarra = barraDeVida.fillRect.GetComponent<Image>();
             if (rellenoBarra != null) colorRelleno = rellenoBarra.color;
         }
+
+        ColorearBarra();
+    }
+
+    void Update()
+    {
+        // F1 (o Select en el mando) activa y quita el modo invencible. Acción System/GodMode en Assets/InputSystem_Actions.inputactions
+        if (GameInput.GodMode.WasPressedThisFrame())
+        {
+            modoInvencible = !modoInvencible;
+            Debug.Log(modoInvencible ? "Modo invencible activado" : "Modo invencible desactivado");
+
+            StopAllCoroutines(); // Si la barra estaba parpadeando por un golpe, que no pise el color
+            ColorearBarra();
+        }
+    }
+
+    void ColorearBarra()
+    {
+        if (rellenoBarra != null) rellenoBarra.color = modoInvencible ? colorModoInvencible : colorRelleno;
     }
 
     // Quita vida al jugador, salvo que sea invencible. La usan los enemigos y la plataforma roja
@@ -117,6 +141,6 @@ public class PlayerHealth : MonoBehaviour
     {
         rellenoBarra.color = colorGolpe;
         yield return new WaitForSeconds(tiempoInvencible);
-        rellenoBarra.color = colorRelleno;
+        ColorearBarra();
     }
 }

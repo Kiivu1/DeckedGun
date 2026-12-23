@@ -105,6 +105,7 @@ public class GestorPartida : MonoBehaviour
             CardInst carta = new CardInst(arma);
             if (c.multiplicador > 1.001f) Reimpresion.Mejorar(carta, c.multiplicador);
             carta.currAmmo = Mathf.Clamp(c.balas, 0, carta.Cargador);
+            if (arma.weaponType == WeaponType.Boomerang) carta.currAmmo = 1; // Si se guardó mientras volaba, no se pierde
             mazo.Add(carta);
         }
 

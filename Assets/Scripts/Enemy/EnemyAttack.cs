@@ -16,7 +16,7 @@ public class EnemyAttack : MonoBehaviour
     private Transform player;
     private PlayerHealth playerHealth;
     private float nextAttackTime;
-    private bool wasInRange;
+    public bool wasInRange;
 
     void Awake()
     {

@@ -47,11 +47,12 @@ public class WeaponController : MonoBehaviour
         // Keep the visible model synchronized with the selected weapon.
         UpdateWeaponModel();
 
-        // La tienda desactiva InventoryCard, incluso si no pausa el juego.
-        if (inventory == null || !inventory.isActiveAndEnabled || Time.timeScale == 0f)
+        // Con un menú abierto (tienda, ajustes) el jugador está bloqueado y no dispara.
+        if (inventory == null || !inventory.isActiveAndEnabled || GameInput.PlayerBlocked || Time.timeScale == 0f)
             return;
 
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        // Controles en Assets/InputSystem_Actions.inputactions (acción Player/Attack)
+        if (GameInput.Attack.WasPressedThisFrame())
             TryShoot();
     }
 
@@ -114,9 +115,14 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
-        // Get the selected card and its matching weapon component.
-        CardWeapon weaponData = inventory.GetCurrentWeapon();
-        if (weaponData == null) return;
+        // Store the card that is shooting the projectile.
+        CardInst firingCard = inventory.GetCurrentCard();
+
+        // Check if the card and its weapon exist.
+        if (firingCard == null || firingCard.weapon == null) return;
+
+        // Get the weapon data from the selected card.
+        CardWeapon weaponData = firingCard.weapon;
 
         Weapon selectedWeapon = GetWeapon(weaponData.weaponType);
 
@@ -137,7 +143,8 @@ public class WeaponController : MonoBehaviour
             aimDistance,
             aimMask,
             rapidShotWindow,
-            spreadPerShot
+            spreadPerShot,
+            firingCard
         );
 
         // Failed shots must not consume ammo or start the cooldown.
