@@ -5,21 +5,21 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Pantalla de inicio: continuar, empezar una partida nueva, elegir entre las guardadas y los mismos ajustes que en el juego.
-// La interfaz se crea sola por código. La imagen de fondo se asigna en la escena.
+// Pantalla de inicio: el título, los botones y el fondo de Ivan están en la escena.
+// Start enseña las partidas (continuar, empezar o borrar) y Settings, los mismos ajustes que en el juego.
+// El panel de las partidas se crea solo por código.
 public class PantallaInicio : MonoBehaviour
 {
     public const string EscenaJuego = "SampleScene";
 
-    public Texture2D fondo;
-    public string titulo = "DECKED GUN";
+    public GameObject menu;               // Lo que se esconde al abrir las partidas o los ajustes
+    public Button botonJugar;
+    public Button botonAjustes;
+    public Button botonSalir;
 
-    private GameObject menu;
     private GameObject panelPartidas;
     private Transform filaPartidas;
     private TMP_Text avisoPartidas;
-    private Button botonContinuar;
-    private RectTransform imagenFondo;
     private int porBorrar;                // Ranura que está esperando el segundo clic para borrarse
 
     void Start()
@@ -29,7 +29,10 @@ public class PantallaInicio : MonoBehaviour
         Cursor.visible = true;
         Partidas.Actual = 0;
 
-        CrearUI();
+        botonJugar.onClick.AddListener(AbrirPartidas);
+        botonAjustes.onClick.AddListener(SoundSettingsMenu.Open);
+        botonSalir.onClick.AddListener(Salir);
+        CrearPanelPartidas(Interfaz.Lienzo("PartidasCanvas", transform, 10).transform);
         SoundSettingsMenu.OnClosed += MostrarMenu;
         MostrarMenu();
     }
@@ -38,9 +41,6 @@ public class PantallaInicio : MonoBehaviour
 
     void Update()
     {
-        // El fondo se acerca y se aleja muy despacio
-        if (imagenFondo != null) imagenFondo.localScale = Vector3.one * (1.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 0.15f));
-
         // Los ajustes también se abren con Esc: el menú se esconde mientras tanto
         if (SoundSettingsMenu.IsOpen && (menu.activeSelf || panelPartidas.activeSelf))
         {
@@ -55,19 +55,7 @@ public class PantallaInicio : MonoBehaviour
     {
         panelPartidas.SetActive(false);
         menu.SetActive(true);
-        int ultima = Partidas.Ultima();
-        botonContinuar.gameObject.SetActive(ultima > 0);
-        Seleccionar(menu);
-    }
-
-    void Continuar() => Jugar(Partidas.Ultima());
-
-    // En la primera ranura libre. Si no queda ninguna, hay que borrar una antes
-    void NuevaPartida()
-    {
-        int libre = Partidas.PrimeraLibre();
-        if (libre > 0) Jugar(libre);
-        else MostrarPartidas("Las tres ranuras están ocupadas. Borra una para empezar otra partida");
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(botonJugar.gameObject);
     }
 
     void AbrirPartidas() => MostrarPartidas("");
@@ -119,62 +107,6 @@ public class PantallaInicio : MonoBehaviour
     }
 
     // ---------- Interfaz ----------
-
-    void CrearUI()
-    {
-        Canvas canvas = Interfaz.Lienzo("InicioCanvas", transform, 0);
-
-        RawImage imagen = new GameObject("Fondo", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter)).GetComponent<RawImage>();
-        imagenFondo = imagen.rectTransform;
-        imagenFondo.SetParent(canvas.transform, false);
-        imagen.texture = fondo;
-        imagen.color = fondo != null ? new Color(0.75f, 0.75f, 0.75f) : new Color(0.08f, 0.08f, 0.1f);
-        AspectRatioFitter proporcion = imagen.GetComponent<AspectRatioFitter>();
-        proporcion.aspectRatio = fondo != null ? (float)fondo.width / fondo.height : 16f / 9f;
-        proporcion.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-
-        // Banda oscura a la izquierda, detrás del menú
-        menu = Interfaz.Imagen(canvas.transform, "Menu", new Color(0.04f, 0.04f, 0.06f, 0.88f), Vector2.zero, Vector2.zero).gameObject;
-        RectTransform banda = (RectTransform)menu.transform;
-        banda.anchorMin = Vector2.zero;
-        banda.anchorMax = new Vector2(0f, 1f);
-        banda.pivot = new Vector2(0f, 0.5f);
-        banda.sizeDelta = new Vector2(680f, 0f);
-        RectTransform filo = Interfaz.Imagen(menu.transform, "Filo", Interfaz.Dorado, Vector2.zero, Vector2.zero).rectTransform;
-        filo.anchorMin = new Vector2(1f, 0f);
-        filo.anchorMax = Vector2.one;
-        filo.sizeDelta = new Vector2(4f, 0f);
-
-        TMP_Text textoTitulo = Interfaz.Texto(menu.transform, titulo, 76f, new Vector2(0f, 350f), new Vector2(640f, 120f));
-        textoTitulo.textWrappingMode = TextWrappingModes.NoWrap;
-        textoTitulo.fontStyle = FontStyles.Bold;
-        textoTitulo.color = Interfaz.Dorado;
-        Interfaz.Texto(menu.transform, "Tus cartas son tus armas", 30f, new Vector2(0f, 275f), new Vector2(600f, 50f)).color = Interfaz.Suave;
-
-        VerticalLayoutGroup columna = new GameObject("Botones", typeof(RectTransform), typeof(VerticalLayoutGroup)).GetComponent<VerticalLayoutGroup>();
-        columna.transform.SetParent(menu.transform, false);
-        RectTransform rtColumna = (RectTransform)columna.transform;
-        rtColumna.anchoredPosition = new Vector2(0f, -120f);
-        rtColumna.sizeDelta = new Vector2(460f, 640f);
-        columna.spacing = 20f;
-        columna.childAlignment = TextAnchor.UpperCenter;
-        columna.childControlWidth = columna.childControlHeight = columna.childForceExpandHeight = false;
-
-        botonContinuar = BotonMenu(columna.transform, "Continuar", Interfaz.Rojo, Continuar);
-        BotonMenu(columna.transform, "Nueva partida", Interfaz.Gris, NuevaPartida);
-        BotonMenu(columna.transform, "Partidas", Interfaz.Gris, AbrirPartidas);
-        BotonMenu(columna.transform, "Ajustes", Interfaz.Gris, SoundSettingsMenu.Open);
-        BotonMenu(columna.transform, "Salir", Interfaz.Gris, Salir);
-
-        CrearPanelPartidas(canvas.transform);
-    }
-
-    Button BotonMenu(Transform padre, string texto, Color color, UnityEngine.Events.UnityAction accion)
-    {
-        Button boton = Interfaz.Boton(padre, texto, color, Vector2.zero, new Vector2(460f, 84f), 38f);
-        boton.onClick.AddListener(accion);
-        return boton;
-    }
 
     void CrearPanelPartidas(Transform padre)
     {
