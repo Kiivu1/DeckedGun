@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // Genera oleadas infinitas de enemigos. Cada oleada tiene más enemigos en total que la anterior
-// (WaveConfig.GetTotalEnemies), pero nunca hay más de config.maxAlive vivos a la vez:
-// cuando muere uno, aparece el siguiente de la cola.
+// (WaveConfig.GetTotalEnemies) y también más vivos a la vez (WaveConfig.GetMaxAlive).
+// Salen por tandas: cada config.timeBetweenBatches segundos se reponen los que hayan muerto, hasta acabar la cola.
 public class WaveManager : MonoBehaviour
 {
     [Header("Config")]
@@ -132,23 +132,36 @@ public class WaveManager : MonoBehaviour
     {
         currentWave = waveNumber;
         int total = config.GetTotalEnemies(waveNumber);
-        queue = new WaveSpawnQueue(total, config.maxAlive);
+        queue = new WaveSpawnQueue(total, config.GetMaxAlive(waveNumber));
         aliveEnemies.Clear();
 
         Debug.Log($"Oleada {waveNumber}: {total} enemigos, máx {queue.MaxAlive} a la vez");
         OnWaveStarted?.Invoke(waveNumber);
     }
 
-    // Una oleada completa: va sacando enemigos mientras haya hueco, hasta que no quede ninguno
+    // Una oleada completa: va sacando tandas hasta que no quede ninguno en cola ni vivo
     IEnumerator RunWave()
     {
         while (!queue.IsComplete)
         {
+            float siguienteTanda = Time.time + config.timeBetweenBatches;
             PurgeDestroyedEnemies();
 
-            if (queue.CanSpawn) TrySpawnEnemy();
+            // La tanda: los que faltan ahora mismo para llegar al máximo de vivos. Los que mueran mientras sale, en la siguiente
+            int tanda = Mathf.Min(queue.MaxAlive - queue.Alive, queue.Remaining);
+            while (tanda > 0)
+            {
+                if (TrySpawnEnemy()) tanda--; // Si ningún punto sirve, se reintenta en el siguiente tick
+                yield return new WaitForSeconds(config.spawnInterval);
+                PurgeDestroyedEnemies();
+            }
 
-            yield return new WaitForSeconds(config.spawnInterval);
+            // Hasta la siguiente tanda, o hasta que muera el último
+            while (!queue.IsComplete && Time.time < siguienteTanda)
+            {
+                yield return null;
+                PurgeDestroyedEnemies();
+            }
         }
     }
 

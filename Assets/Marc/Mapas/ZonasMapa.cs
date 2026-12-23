@@ -6,9 +6,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Mapa dividido en zonas con puertas. Va en la raíz del mapa, junto a MapaJugable.
-//  - Con E se abre la puerta más cercana (si hay monedas), se da la energía en el interruptor, se activa la prensa o se mejora un arma en la reimpresión.
+//  - Con E se abre la puerta más cercana (si hay monedas), se da la energía en el interruptor, se activa la prensa, se mejora un arma en la reimpresión,
+//    se gira el anillo o se vacía la caja fuerte.
 //  - Las puertas compradas se cierran y se abren gratis, y si los enemigos las rompen se arreglan pagando.
-//  - Los enemigos solo salen en las zonas a las que se puede llegar.
+//  - Si el mapa tiene luces por salas, cada una se enciende en su interruptor y abre las puertas que tenga asignadas.
+//    Con todas encendidas hay energía.
+//  - Los enemigos solo salen en las zonas a las que se puede llegar, y en los puntos más cercanos al jugador.
 //  - Lo que se abre queda guardado en ProgresoMapas, por si se vuelve a este mapa.
 // El aviso en pantalla se crea solo por código.
 [RequireComponent(typeof(MapaJugable))]
@@ -21,14 +24,35 @@ public class ZonasMapa : MonoBehaviour
         public Transform[] puntosSpawn;
     }
 
+    // Una sala a oscuras hasta que se enciende su luz
+    [Serializable]
+    public class LuzSala
+    {
+        public string nombre;                 // Para los avisos: "Enciende la luz de ..."
+        public Collider interruptor;
+        public Light[] luces;
+        public Renderer[] bombillas;
+        public Renderer piloto;               // Rojo apagada, verde encendida
+        public PuertaMapa[] abre;             // Puertas que se abren al encenderla
+        [NonSerialized] public bool encendida;
+        [NonSerialized] public Material[] materiales; // Los de las bombillas encendidas
+    }
+
     [Header("Zonas (la primera es donde empieza el jugador)")]
     public List<Zona> zonas = new List<Zona>();
+
+    [Tooltip("Los enemigos salen de estos puntos más cercanos al jugador, para que no crucen todo el mapa. 0 = de todos")]
+    [Min(0)] public int spawnsCercanos = 4;
 
     [Header("Puertas y energía")]
     public List<PuertaMapa> puertas = new List<PuertaMapa>();
     public Collider interruptor;              // Da la energía. Vacío si el mapa no tiene
+    public List<LuzSala> luces = new List<LuzSala>(); // En lugar del interruptor, si la energía va por salas
+    public Material bombillaApagada;
     public Prensa prensa;                     // Trampa con palancas. Vacío si el mapa no tiene
     public Reimpresion reimpresion;           // Máquina que mejora armas. Vacío si el mapa no tiene
+    public AnilloBlindado anillo;             // Tapa una salida distinta en cada giro. Vacío si el mapa no tiene
+    public CajaFuerte cajaFuerte;             // Vacío si el mapa no tiene
     [Min(0f)] public float distanciaUso = 2.5f; // A cuántos metros se puede usar una puerta o el interruptor
 
     private MapaJugable mapa;
@@ -41,6 +65,7 @@ public class ZonasMapa : MonoBehaviour
     private TMP_Text aviso;
     private string mensaje;        // Mensaje temporal ("Te faltan 5 monedas"), tapa al aviso normal
     private float finMensaje;
+    private float siguienteSpawns;
 
     public bool HayEnergia { get; private set; }
 
@@ -73,6 +98,12 @@ public class ZonasMapa : MonoBehaviour
 
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) Usar();
 
+        if (Time.time >= siguienteSpawns)
+        {
+            siguienteSpawns = Time.time + 1f;
+            AcercarSpawns();
+        }
+
         aviso.text = Time.time < finMensaje ? mensaje : TextoAviso();
     }
 
@@ -82,6 +113,13 @@ public class ZonasMapa : MonoBehaviour
         if (InterruptorCerca())
         {
             DarEnergia();
+            return;
+        }
+
+        LuzSala luz = LuzCerca();
+        if (luz != null)
+        {
+            EncenderLuz(luz);
             return;
         }
 
@@ -97,12 +135,28 @@ public class ZonasMapa : MonoBehaviour
             return;
         }
 
+        if (PalancaAnilloCerca())
+        {
+            UsarAnillo();
+            return;
+        }
+
+        if (CajaFuerteCerca())
+        {
+            if (cajaFuerte.Abierta)
+            {
+                Avisar(cajaFuerte.Recoger(jugador));
+                if (progreso != null) progreso.Guardar(Clave("caja fuerte"));
+            }
+            return;
+        }
+
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return;
 
         if (puerta.necesitaEnergia)
         {
-            Avisar("Necesita energía");
+            Avisar(TextoSinEnergia(puerta));
             AudioManager.Play(AudioManager.Sounds.purchaseFail);
             return;
         }
@@ -130,6 +184,21 @@ public class ZonasMapa : MonoBehaviour
     {
         // Si está en marcha o recargando, el aviso ya lo dice
         if (prensa.Lista && Pagar(prensa.precio)) prensa.Activar();
+    }
+
+    void UsarAnillo()
+    {
+        if (!HayEnergia)
+        {
+            Avisar(TextoSinEnergia(null));
+            AudioManager.Play(AudioManager.Sounds.purchaseFail);
+        }
+        else if (anillo.Listo && Pagar(anillo.precio))
+        {
+            anillo.Activado = true;
+            if (progreso != null) progreso.Guardar(Clave("palanca"));
+            anillo.Girar();
+        }
     }
 
     // Mejora el arma que se lleva en la mano. Si no se puede, el aviso ya dice por qué
@@ -170,6 +239,43 @@ public class ZonasMapa : MonoBehaviour
         AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
     }
 
+    void EncenderLuz(LuzSala luz)
+    {
+        PonerLuz(luz, true);
+        if (progreso != null) progreso.Guardar(Clave("luz " + luz.nombre));
+        foreach (PuertaMapa puerta in luz.abre) Abrir(puerta);
+
+        int encendidas = LucesEncendidas();
+        if (cajaFuerte != null) cajaFuerte.MostrarLuces(encendidas);
+        if (encendidas == luces.Count)
+        {
+            DarEnergia();
+            Avisar(anillo != null ? "Todas las luces encendidas: ya funciona la palanca del anillo" : "Todas las luces encendidas");
+            return;
+        }
+
+        ActualizarSpawns();
+        Avisar($"Luz encendida ({encendidas} de {luces.Count}): se abre otra puerta");
+        AudioManager.Play(AudioManager.Sounds.purchaseSuccess);
+    }
+
+    void PonerLuz(LuzSala luz, bool si)
+    {
+        luz.encendida = si;
+        foreach (Light l in luz.luces) l.enabled = si;
+
+        if (luz.materiales == null) luz.materiales = Array.ConvertAll(luz.bombillas, b => b.sharedMaterial);
+        for (int i = 0; i < luz.bombillas.Length; i++) luz.bombillas[i].sharedMaterial = si ? luz.materiales[i] : bombillaApagada;
+        if (luz.piloto != null) luz.piloto.material.color = si ? new Color(0.2f, 1f, 0.3f) : new Color(1f, 0.12f, 0.08f);
+    }
+
+    int LucesEncendidas()
+    {
+        int n = 0;
+        foreach (LuzSala luz in luces) if (luz.encendida) n++;
+        return n;
+    }
+
     void Abrir(PuertaMapa puerta)
     {
         puerta.Abrir();
@@ -182,9 +288,13 @@ public class ZonasMapa : MonoBehaviour
 
     void RecuperarProgreso()
     {
+        foreach (LuzSala luz in luces) PonerLuz(luz, progreso != null && progreso.Tiene(Clave("luz " + luz.nombre)));
+        if (cajaFuerte != null) cajaFuerte.MostrarLuces(LucesEncendidas());
         if (progreso == null) return;
 
         HayEnergia = progreso.Tiene(Clave("energia"));
+        if (anillo != null) anillo.Activado = progreso.Tiene(Clave("palanca"));
+        if (cajaFuerte != null && progreso.Tiene(Clave("caja fuerte"))) cajaFuerte.Estrenar();
         foreach (PuertaMapa puerta in puertas)
         {
             if (puerta != null && progreso.Tiene(Clave(puerta.name))) puerta.Abrir(true);
@@ -196,7 +306,25 @@ public class ZonasMapa : MonoBehaviour
     void ActualizarSpawns()
     {
         mapa.puntosSpawn = SpawnsAccesibles();
-        if (oleadas != null) oleadas.CambiarPuntosDeSpawn(mapa.puntosSpawn);
+        AcercarSpawns();
+    }
+
+    // De los spawns accesibles, usa solo los más cercanos al jugador (sin contar los que tiene encima)
+    void AcercarSpawns()
+    {
+        if (oleadas == null) return;
+
+        Transform[] puntos = mapa.puntosSpawn;
+        if (spawnsCercanos > 0 && jugador != null && puntos.Length > spawnsCercanos)
+        {
+            Vector3 pos = jugador.transform.position;
+            List<Transform> cerca = new List<Transform>(puntos);
+            cerca.RemoveAll(p => (p.position - pos).sqrMagnitude < 100f);
+            cerca.Sort((a, b) => (a.position - pos).sqrMagnitude.CompareTo((b.position - pos).sqrMagnitude));
+            if (cerca.Count > spawnsCercanos) cerca.RemoveRange(spawnsCercanos, cerca.Count - spawnsCercanos);
+            puntos = cerca.ToArray();
+        }
+        oleadas.CambiarPuntosDeSpawn(puntos);
     }
 
     // Spawns de las zonas a las que se llega desde la primera por puertas compradas. Da igual que ahora estén cerradas: quien
@@ -230,6 +358,15 @@ public class ZonasMapa : MonoBehaviour
 
     bool InterruptorCerca() => !HayEnergia && interruptor != null && Distancia(interruptor) <= distanciaUso;
 
+    LuzSala LuzCerca()
+    {
+        foreach (LuzSala luz in luces)
+        {
+            if (!luz.encendida && luz.interruptor != null && Distancia(luz.interruptor) <= distanciaUso) return luz;
+        }
+        return null;
+    }
+
     bool PalancaCerca()
     {
         if (prensa == null) return false;
@@ -241,6 +378,10 @@ public class ZonasMapa : MonoBehaviour
     }
 
     bool ReimpresionCerca() => reimpresion != null && Distancia(reimpresion.GetComponent<Collider>()) <= distanciaUso;
+
+    bool PalancaAnilloCerca() => anillo != null && anillo.palanca != null && Distancia(anillo.palanca) <= distanciaUso;
+
+    bool CajaFuerteCerca() => cajaFuerte != null && Distancia(cajaFuerte.GetComponent<Collider>()) <= distanciaUso;
 
     PuertaMapa PuertaCerca()
     {
@@ -265,9 +406,23 @@ public class ZonasMapa : MonoBehaviour
 
     // ---------- Aviso en pantalla ----------
 
+    // Qué falta para que funcione: esa puerta o, si es null, la palanca del anillo
+    string TextoSinEnergia(PuertaMapa puerta)
+    {
+        if (luces.Count == 0) return "Necesita energía";
+        foreach (LuzSala luz in luces)
+        {
+            if (puerta != null && Array.IndexOf(luz.abre, puerta) >= 0) return $"Se abre con la luz de {luz.nombre}";
+        }
+        return $"Enciende todas las luces ({LucesEncendidas()} de {luces.Count})";
+    }
+
     string TextoAviso()
     {
         if (InterruptorCerca()) return "Pulsa <b>E</b> para dar la energía";
+
+        LuzSala luzCerca = LuzCerca();
+        if (luzCerca != null) return $"Pulsa <b>E</b> para encender la luz de {luzCerca.nombre}";
 
         if (PalancaCerca())
         {
@@ -285,9 +440,25 @@ public class ZonasMapa : MonoBehaviour
             return $"Pulsa <b>E</b> para reimprimir {carta.weapon.cardName}: daño x{reimpresion.multiplicador:0.#} · <color=#FFD54A><b>{reimpresion.precio} monedas</b></color>";
         }
 
+        if (PalancaAnilloCerca())
+        {
+            if (!HayEnergia) return TextoSinEnergia(null);
+            if (anillo.EnMarcha) return "Anillo en marcha";
+            if (!anillo.Listo) return $"Anillo recargando: {Mathf.CeilToInt(anillo.SegundosRecarga)} s";
+            return $"Pulsa <b>E</b> para girar el anillo · <color=#FFD54A><b>{anillo.precio} monedas</b></color>";
+        }
+
+        if (CajaFuerteCerca())
+        {
+            if (cajaFuerte.Abierta) return "Pulsa <b>E</b> para vaciar la caja fuerte";
+            if (!cajaFuerte.Estrenada) return HayEnergia ? "Acciona la palanca del anillo para abrirla" : TextoSinEnergia(null);
+            int faltan = cajaFuerte.GirosQueFaltan;
+            return faltan == 1 ? "Se abre en 1 giro del anillo" : $"Se abre en {faltan} giros del anillo";
+        }
+
         PuertaMapa puerta = PuertaCerca();
         if (puerta == null) return "";
-        if (puerta.necesitaEnergia) return "Necesita energía";
+        if (puerta.necesitaEnergia) return TextoSinEnergia(puerta);
         if (!puerta.Comprada) return $"Pulsa <b>E</b> para abrir · <color=#FFD54A><b>{puerta.precio} monedas</b></color>";
         if (puerta.EnMovimiento) return "";
         if (puerta.Rota) return $"Pulsa <b>E</b> para arreglar la puerta · <color=#FFD54A><b>{puerta.precioArreglo} monedas</b></color>";

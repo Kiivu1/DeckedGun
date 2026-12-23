@@ -629,8 +629,7 @@ MonoBehaviour:
   - tipo: 3
     balas: 5
     precio: 25
-  cartasBonus:
-  - {fileID: 11400000, guid: 7f4d3f48ef454fe4290ccbbad1fc4186, type: 2}
+  cartasBonus: []
   pausarJuego: 1
   alturaDeteccion: 1
 --- !u!65 &62073499

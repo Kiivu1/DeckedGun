@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -25,6 +26,9 @@ public class SelectorMapas : MonoBehaviour
     [Min(1)] public int rondasPorBonus = 1; // Rondas seguidas en un mapa bonus
     public float esperaTrasRonda = 1.5f; // Segundos (reales) antes de enseñar las cartas, para ver el aviso de ronda
 
+    [Tooltip("Para probar: con la K se pasa al siguiente mapa de la lista en cualquier momento")]
+    public bool saltarConK = true;
+
     private WaveManager oleadas;
     private GameObject jugador;
     private string escenaActual;
@@ -35,6 +39,7 @@ public class SelectorMapas : MonoBehaviour
     private Transform filaCartas;
     private bool abierto;
     private bool cargando;
+    private bool esperandoCartas; // Ha acabado la última ronda y las cartas están a punto de salir
 
     public CardMapa MapaActual => cartaActual;
 
@@ -59,6 +64,34 @@ public class SelectorMapas : MonoBehaviour
         if (oleadas != null) oleadas.OnWaveCompleted -= AlAcabarRonda;
     }
 
+    void Update()
+    {
+        if (saltarConK && Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) SaltarMapa();
+    }
+
+    // Pasa al siguiente mapa de la lista (después del último, vuelve al primero). Lo que quede de ronda sigue en el nuevo
+    void SaltarMapa()
+    {
+        if (cargando || esperandoCartas || mapas.Count == 0) return;
+        if (Time.timeScale == 0f && !abierto) return; // Tienda u otro menú abierto
+
+        if (abierto)
+        {
+            abierto = false;
+            panel.SetActive(false);
+        }
+        else
+        {
+            if (oleadas != null) oleadas.BloquearSiguienteOleada(); // CambiarMapa la desbloquea al terminar
+            BloquearJugador(true);
+        }
+
+        // Los enemigos del mapa viejo se quitan sin dar monedas. WaveManager los descuenta solo
+        foreach (EnemyHealth enemigo in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None)) Destroy(enemigo.gameObject);
+
+        StartCoroutine(CambiarMapa(mapas[(mapas.IndexOf(cartaActual) + 1) % mapas.Count]));
+    }
+
     void AlAcabarRonda(int ronda)
     {
         rondasEnMapa++;
@@ -66,12 +99,14 @@ public class SelectorMapas : MonoBehaviour
         if (rondasEnMapa < limite) return; // Se sigue en el mismo mapa
 
         oleadas.BloquearSiguienteOleada(); // La siguiente oleada espera a que elijas mapa
+        esperandoCartas = true;
         StartCoroutine(AbrirTrasEspera());
     }
 
     IEnumerator AbrirTrasEspera()
     {
         yield return new WaitForSecondsRealtime(esperaTrasRonda);
+        esperandoCartas = false;
         Abrir();
     }
 

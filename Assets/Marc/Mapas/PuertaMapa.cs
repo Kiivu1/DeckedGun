@@ -37,6 +37,9 @@ public class PuertaMapa : MonoBehaviour
     public bool SePuedeCerrar => Comprada && Abierta && !Rota && !necesitaEnergia && !EnMovimiento;
     public bool SePuedeRomper => Comprada && !Abierta && !necesitaEnergia && !EnMovimiento;
 
+    // En metros, contando la escala del objeto (en los mapas grandes las puertas van ampliadas)
+    private Vector3 Tamano => Vector3.Scale(caja.size, transform.lossyScale);
+
     private BoxCollider caja;
     private NavMeshObstacle obstaculo;
     private Renderer[] piezas;
@@ -114,7 +117,7 @@ public class PuertaMapa : MonoBehaviour
     public bool Ocupada()
     {
         Vector3 centro = posCerrada + transform.rotation * caja.center;
-        Vector3 mitad = new Vector3(caja.size.x * 0.5f, caja.size.y * 0.5f, 0.5f);
+        Vector3 mitad = new Vector3(Tamano.x * 0.5f, Tamano.y * 0.5f, Tamano.z * 0.5f + 0.3f);
         foreach (Collider c in Physics.OverlapBox(centro, mitad, transform.rotation, Physics.AllLayers, QueryTriggerInteraction.Collide))
         {
             if (c is CharacterController || c.GetComponentInParent<EnemyHealth>() != null) return true;
@@ -126,7 +129,7 @@ public class PuertaMapa : MonoBehaviour
     public float Distancia(Vector3 punto)
     {
         Vector3 local = Quaternion.Inverse(transform.rotation) * (punto - posCerrada) - caja.center;
-        Vector3 mitad = caja.size * 0.5f;
+        Vector3 mitad = Tamano * 0.5f;
         Vector3 cerca = new Vector3(
             Mathf.Clamp(local.x, -mitad.x, mitad.x),
             Mathf.Clamp(local.y, -mitad.y, mitad.y),
@@ -138,7 +141,7 @@ public class PuertaMapa : MonoBehaviour
     public Vector3 Lado(int lado, float separacion)
     {
         Vector3 p = posCerrada + transform.forward * (lado * separacion);
-        p.y = posCerrada.y - caja.size.y * 0.5f;
+        p.y = posCerrada.y - Tamano.y * 0.5f;
         return p;
     }
 
@@ -177,7 +180,7 @@ public class PuertaMapa : MonoBehaviour
         else StartCoroutine(Moverse(cerrar));
     }
 
-    Vector3 PosHundida() => posCerrada + Vector3.down * (caja.size.y + 0.1f);
+    Vector3 PosHundida() => posCerrada + Vector3.down * (Tamano.y + 0.1f);
 
     IEnumerator Moverse(bool cerrar)
     {

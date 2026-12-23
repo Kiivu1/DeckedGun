@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Configuración de las oleadas. Se crea con: clic derecho ▸ Create ▸ DeckedGun ▸ Wave Config.
-// Entre oleadas SOLO crece el total de enemigos; el resto de valores es igual en todas.
+// Entre oleadas crecen el total de enemigos y cuántos puede haber vivos a la vez; el resto de valores es igual en todas.
 [CreateAssetMenu(fileName = "WaveConfig", menuName = "DeckedGun/Wave Config")]
 public class WaveConfig : ScriptableObject
 {
@@ -21,14 +21,18 @@ public class WaveConfig : ScriptableObject
     public GameObject enemyPrefab;                  // Enemigo principal. Debe tener EnemyHealth
     public List<ExtraEnemy> extraEnemies = new List<ExtraEnemy>(); // Otros tipos que se mezclan con el principal
 
-    [Header("Total de enemigos (lo único que crece)")]
+    [Header("Total de enemigos (crece en cada oleada)")]
     [Min(0)] public int firstWaveEnemies = 5;      // Total de la oleada 1
     [Min(0)] public int enemiesPerWave = 3;         // Enemigos extra en cada oleada
     [Min(0)] public int maxTotalEnemies = 0;        // Tope del total (0 = sin tope)
 
-    [Header("Fijos en todas las oleadas")]
-    [Min(1)] public int maxAlive = 20;              // Máximo de enemigos vivos a la vez
-    [Min(0.05f)] public float spawnInterval = 0.5f; // Segundos entre apariciones, para que no salgan todos en el mismo frame
+    [Header("Vivos a la vez (crece en cada oleada)")]
+    public int[] maxAlivePerWave = { 3, 5, 9, 12, 15, 18 }; // El primero es el de la oleada 1, el segundo el de la 2...
+    [Min(1)] public int maxAlive = 20;              // El de las oleadas que no están en la lista. También es el tope de las demás
+
+    [Header("Tandas (iguales en todas las oleadas)")]
+    [Min(0f)] public float timeBetweenBatches = 5f; // Cada cuántos segundos sale una tanda, que repone hasta el máximo de vivos
+    [Min(0.05f)] public float spawnInterval = 0.5f; // Segundos entre los enemigos de una misma tanda, para que no salgan todos de golpe
 
     [Header("Tiempos")]
     [Min(0f)] public float timeBeforeFirstWave = 2f;
@@ -38,6 +42,14 @@ public class WaveConfig : ScriptableObject
     public int GetTotalEnemies(int waveNumber)
     {
         return ComputeTotalEnemies(firstWaveEnemies, enemiesPerWave, maxTotalEnemies, waveNumber);
+    }
+
+    // Máximo de enemigos vivos a la vez en la oleada waveNumber (empieza en 1)
+    public int GetMaxAlive(int waveNumber)
+    {
+        int i = Mathf.Max(1, waveNumber) - 1;
+        if (maxAlivePerWave == null || i >= maxAlivePerWave.Length) return maxAlive;
+        return Mathf.Clamp(maxAlivePerWave[i], 1, maxAlive);
     }
 
     // Elige qué enemigo sale ahora en la oleada waveNumber. El principal pesa 1 y cada extra su weight,

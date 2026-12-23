@@ -962,11 +962,14 @@ MonoBehaviour:
   diamantes: 2.5
   sietes: 0.75
   buff: 5
+  canon: 3
   monedasPareja: 5
   monedasTrio: 15
   monedasDiamantes: 40
   monedasSietes: 100
   duracionBuff: 150
+  monedasCanonRepetido: 500
+  cartaCanon: {fileID: 11400000, guid: 1d4d37247d1ed014fb3b36951fc7b8d4, type: 2}
   rodillos:
   - {fileID: 2418875414254654051}
   - {fileID: 352864882292589558}

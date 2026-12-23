@@ -4,14 +4,15 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Máquina tragaperras: se paga con E y puede dar monedas, un buff temporal o nada.
+// Máquina tragaperras: se paga con E y puede dar monedas, un buff temporal, el cañón o nada.
+// El cañón solo se consigue aquí. Cuando ya se tiene, los tres tréboles pagan un premio de monedas.
 // Es independiente: basta con arrastrar su prefab a cualquier mapa (la parte de delante es -Z). No necesita ZonasMapa.
 // La apuesta y los premios en monedas se multiplican por el nivel de la partida (5, 10, 15... al ir superando mapas).
 // El resultado se decide al pagar y los rodillos se paran en unos símbolos que coinciden con él.
 [RequireComponent(typeof(Collider))]
 public class Tragaperras : MonoBehaviour
 {
-    public enum Resultado { Nada, Pareja, Trio, Diamantes, Sietes, Buff }
+    public enum Resultado { Nada, Pareja, Trio, Diamantes, Sietes, Buff, Canon }
 
     // Orden de los símbolos en cada rodillo, uno cada 60 grados
     private const int Corazon = 0, Pica = 1, Diamante = 2, Trebol = 3, Siete = 4, Estrella = 5, NumSimbolos = 6;
@@ -22,10 +23,11 @@ public class Tragaperras : MonoBehaviour
 
     [Header("Probabilidad de cada premio (en %). Lo que falta hasta 100 es perder")]
     [Range(0f, 100f)] public float pareja = 16f;       // Dos iguales
-    [Range(0f, 100f)] public float trio = 9f;          // Tres corazones, picas o tréboles
+    [Range(0f, 100f)] public float trio = 9f;          // Tres corazones o tres picas
     [Range(0f, 100f)] public float diamantes = 2.5f;
     [Range(0f, 100f)] public float sietes = 0.75f;
     [Range(0f, 100f)] public float buff = 5f;         // Tres estrellas
+    [Range(0f, 100f)] public float canon = 3f;        // Tres tréboles
 
     [Header("Premios (en el primer mapa)")]
     [Min(0)] public int monedasPareja = 5;
@@ -33,6 +35,8 @@ public class Tragaperras : MonoBehaviour
     [Min(0)] public int monedasDiamantes = 40;
     [Min(0)] public int monedasSietes = 100;
     [Min(1f)] public float duracionBuff = 150f;
+    [Min(0)] public int monedasCanonRepetido = 500; // Si ya se tiene. Fijo: no sube con el mapa
+    public CardWeapon cartaCanon;        // Vacía si la máquina no da el cañón
 
     [Header("Piezas")]
     public Transform[] rodillos;         // Tres. Giran sobre su eje X
@@ -54,6 +58,7 @@ public class Tragaperras : MonoBehaviour
 
     private GameObject jugador;
     private Monedero monedero;
+    private InventoryCard inventario;
     private Collider cuerpo;
     private TMP_Text aviso;
     private string textoCartel;
@@ -74,7 +79,11 @@ public class Tragaperras : MonoBehaviour
     {
         cuerpo = GetComponent<Collider>();
         jugador = GameObject.FindGameObjectWithTag("Player");
-        if (jugador != null) monedero = jugador.GetComponent<Monedero>();
+        if (jugador != null)
+        {
+            monedero = jugador.GetComponent<Monedero>();
+            inventario = jugador.GetComponentInChildren<InventoryCard>();
+        }
         PonerPrecios();
         if (luzPremio != null) luzPremio.enabled = false;
         CrearAviso();
@@ -87,8 +96,20 @@ public class Tragaperras : MonoBehaviour
         if (tabla != null)
         {
             tabla.text = $"3 sietes: {Monedas(Resultado.Sietes)}\n3 diamantes: {Monedas(Resultado.Diamantes)}\n" +
-                $"3 iguales: {Monedas(Resultado.Trio)}\n3 estrellas: buff\nPareja: {Monedas(Resultado.Pareja)}";
+                $"3 tréboles: {(FaltaCanon() ? "CAÑÓN" : Monedas(Resultado.Canon).ToString())}\n3 corazones o picas: {Monedas(Resultado.Trio)}\n" +
+                $"3 estrellas: buff\nPareja: {Monedas(Resultado.Pareja)}";
         }
+    }
+
+    // La máquina puede dar el cañón y el jugador todavía no lo tiene (reimpreso también cuenta)
+    bool FaltaCanon()
+    {
+        if (cartaCanon == null || inventario == null) return false;
+        foreach (CardInst c in inventario.Mazo)
+        {
+            if (c != null && Reimpresion.Original(c.weapon) == cartaCanon) return false;
+        }
+        return true;
     }
 
     // Si se cambia de mapa a mitad de una tirada, el premio no se pierde
@@ -142,6 +163,7 @@ public class Tragaperras : MonoBehaviour
         if ((n -= sietes) < 0f) return Resultado.Sietes;
         if ((n -= diamantes) < 0f) return Resultado.Diamantes;
         if ((n -= trio) < 0f) return Resultado.Trio;
+        if ((n -= canon) < 0f) return Resultado.Canon;
         if ((n -= buff) < 0f) return Resultado.Buff;
         if ((n -= pareja) < 0f) return Resultado.Pareja;
         return Resultado.Nada;
@@ -155,8 +177,9 @@ public class Tragaperras : MonoBehaviour
             case Resultado.Sietes: return new[] { Siete, Siete, Siete };
             case Resultado.Diamantes: return new[] { Diamante, Diamante, Diamante };
             case Resultado.Buff: return new[] { Estrella, Estrella, Estrella };
+            case Resultado.Canon: return new[] { Trebol, Trebol, Trebol };
             case Resultado.Trio:
-                int s = new[] { Corazon, Pica, Trebol }[Random.Range(0, 3)];
+                int s = Random.value < 0.5f ? Corazon : Pica;
                 return new[] { s, s, s };
         }
 
@@ -261,6 +284,14 @@ public class Tragaperras : MonoBehaviour
             return;
         }
 
+        if (pendiente == Resultado.Canon && FaltaCanon())
+        {
+            inventario.AnadirCarta(cartaCanon);
+            PonerPrecios();
+            Anunciar("CAÑÓN", "¡Te ha tocado el <color=#FFD54A><b>CAÑÓN</b></color>!", sonidoPremioGordo);
+            return;
+        }
+
         int monedas = monedasPendientes;
         monedero.Anadir(monedas);
         if (pendiente == Resultado.Pareja) Anunciar($"+{monedas}", "Pareja: recuperas la apuesta", sonidoPremio);
@@ -274,6 +305,7 @@ public class Tragaperras : MonoBehaviour
         {
             case Resultado.Pareja: return monedasPareja * nivel;
             case Resultado.Trio: return monedasTrio * nivel;
+            case Resultado.Canon: return monedasCanonRepetido; // Solo se cobra si ya se tiene
             case Resultado.Diamantes: return monedasDiamantes * nivel;
             case Resultado.Sietes: return monedasSietes * nivel;
             default: return 0;

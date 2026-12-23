@@ -846,13 +846,13 @@ MonoBehaviour:
   mapaInicial: {fileID: 11400000, guid: 4bdfa68b5ef35ff4cafbe828db7a504b, type: 2}
   mapas:
   - {fileID: 11400000, guid: 4bdfa68b5ef35ff4cafbe828db7a504b, type: 2}
+  - {fileID: 11400000, guid: 9216100ec1a540a458a486e8528988f0, type: 2}
   - {fileID: 11400000, guid: 47215d971e6b00d47bfee263113beeb3, type: 2}
   - {fileID: 11400000, guid: acbc89def96d98b4f8234bdf4a7ce929, type: 2}
   - {fileID: 11400000, guid: dff10db5f1c0a304c90c4d3637acb8dc, type: 2}
   - {fileID: 11400000, guid: 9055afedd4bc1e44ea2413c2779eb0c5, type: 2}
   - {fileID: 11400000, guid: 3250568b77a61e140a03bfedda1e980c, type: 2}
-  mapasBonus:
-  - {fileID: 11400000, guid: 7f4d3f48ef454fe4290ccbbad1fc4186, type: 2}
+  mapasBonus: []
   cartasAElegir: 3
   esperaTrasRonda: 1.5
 --- !u!4 &1156072044
@@ -1500,14 +1500,6 @@ PrefabInstance:
       propertyPath: monedasIniciales
       value: 20000
       objectReference: {fileID: 0}
-    - target: {fileID: 6119292891380743666, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
-      propertyPath: cardW.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6119292891380743666, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
-      propertyPath: 'cardW.Array.data[2]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 1d4d37247d1ed014fb3b36951fc7b8d4, type: 2}
     - target: {fileID: 7625772503558971425, guid: 35849098d43ce8c47aa2a3b213cb8a55, type: 3}
       propertyPath: m_AnchorMax.x
       value: 1

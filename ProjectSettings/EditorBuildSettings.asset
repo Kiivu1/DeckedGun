@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Mapas/Mapa_LaImprenta.unity
     guid: 1a116f8652a3f384b89ee9d2dc49a817
   - enabled: 1
+    path: Assets/Scenes/Mapas/Mapa_CamaraAcorazada.unity
+    guid: 5729e5cdc0aad5b40a936fb305a4c6de
+  - enabled: 1
     path: Assets/Scenes/Mapas/Mapa_LaArena.unity
     guid: 1f3533d19cca09d4183d676395d40eed
   - enabled: 1
@@ -26,9 +29,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Mapas/Mapa_LasFortalezas.unity
     guid: 6fc0c9776bd48184a9d7c513942d1499
-  - enabled: 1
-    path: Assets/Scenes/Mapas/Bonus_LaArmeria.unity
-    guid: d4b2e1db50da51146979e52fba1fb520
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

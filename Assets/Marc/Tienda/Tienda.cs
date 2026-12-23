@@ -409,7 +409,7 @@ public class Tienda : MonoBehaviour
         }
 
         // Sección de cartas de mapa bonus
-        TMP_Text tituloBonus = CrearTexto(ventana.transform, "CARTAS BONUS Y BUFFS", 30);
+        TMP_Text tituloBonus = CrearTexto(ventana.transform, cartasBonus.Count > 0 ? "CARTAS BONUS Y BUFFS" : "BUFFS", 30);
         tituloBonus.fontStyle = FontStyles.Bold;
         tituloBonus.color = new Color(1f, 0.84f, 0.29f);
         Colocar(tituloBonus.rectTransform, new Vector2(0, -585), new Vector2(600, 40));
