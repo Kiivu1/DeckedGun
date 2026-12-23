@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c386fc73ab73824483d0552b4e3f096, type: 3}
+  m_Name: Carga_Ruleta
+  m_EditorClassIdentifier: Assembly-CSharp::VideoCarga
+  clip: {fileID: 32900000, guid: b9139bf84be3c664e88c5336cfed265c, type: 3}
+  sonidos:
+  - segundo: 0
+    sonido: {fileID: 11400000, guid: a6638a0e120b7fdfc5c7ea9537c7c5b2, type: 2}
+  - segundo: 4.05
+    sonido: {fileID: 11400000, guid: 456ee99a7bc7c6341952016938a401cb, type: 2}

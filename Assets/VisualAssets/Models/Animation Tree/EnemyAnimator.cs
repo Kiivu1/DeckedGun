@@ -35,6 +35,7 @@ public class EnemyAnimator : MonoBehaviour
         if (hasWalk)
         {
             bool isWalking = agent != null
+                && agent.isOnNavMesh // Al salir de una trampilla el agente está apagado
                 && !agent.isStopped
                 && agent.velocity.sqrMagnitude > walkSpeedThreshold * walkSpeedThreshold;
 

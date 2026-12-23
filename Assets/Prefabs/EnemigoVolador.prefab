@@ -461,31 +461,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   flashTime: 0.1
---- !u!114 &5200000000000000010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5100000000000000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ce90a064bf5464883c5bda77d7dbecb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemigoVolador
-  velocidadLenta: 1.5
-  velocidadGiro: 5
-  distanciaParada: 1.8
-  velocidadDash: 8
-  duracionDash: 0.35
-  tiempoEntreDashes: 2
-  variacionTiempo: 0.5
-  alturaVuelo: 3
-  alturaAtaque: 0.5
-  distanciaBajada: 6
-  amplitudBalanceo: 0.25
-  frecuenciaBalanceo: 2
-  radioSeparacion: 1.5
 --- !u!114 &5100000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -498,7 +473,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3e419c2b8344d5c8c64847631c63045, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 15
+  maxHealth: 3
   hurtSound: {fileID: 0}
   deathSound: {fileID: 0}
 --- !u!114 &5100000000000000009
@@ -513,11 +488,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13cbf4174faa403aabae9756bd4efa56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
-  damage: 5
+  damage: 2.1
   attackRange: 2.5
-  attackCooldown: 1.2
-  maxFirstAttackDelay: 0.5
+  attackCooldown: 2.5
+  maxFirstAttackDelay: 1.5
   attackSound: {fileID: 0}
+--- !u!114 &5200000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ce90a064bf5464883c5bda77d7dbecb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemigoVolador
+  velocidadLenta: 2
+  velocidadGiro: 5
+  distanciaParada: 1.8
+  velocidadDash: 12
+  duracionDash: 0.35
+  tiempoEntreDashes: 2
+  variacionTiempo: 0.5
+  alturaVuelo: 3
+  alturaAtaque: 0.5
+  distanciaBajada: 6
+  amplitudBalanceo: 0.25
+  frecuenciaBalanceo: 2
+  radioSeparacion: 1.5
 --- !u!114 &5300000000000000011
 MonoBehaviour:
   m_ObjectHideFlags: 0

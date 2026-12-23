@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // Genera oleadas infinitas de enemigos. Cada oleada tiene más enemigos en total que la anterior
-// (WaveConfig.GetTotalEnemies), pero nunca hay más de config.maxAlive vivos a la vez:
-// cuando muere uno, aparece el siguiente de la cola.
+// (WaveConfig.GetTotalEnemies) y también más vivos a la vez (WaveConfig.GetMaxAlive).
+// Salen por tandas: cada config.timeBetweenBatches segundos se reponen los que hayan muerto, hasta acabar la cola.
 public class WaveManager : MonoBehaviour
 {
     [Header("Config")]
@@ -28,6 +28,7 @@ public class WaveManager : MonoBehaviour
     public event Action<int> OnWaveCompleted;
 
     public int CurrentWave => currentWave;
+    public int PrimeraOleada { get; set; } = 1;               // Más de 1 al continuar una partida guardada
     public WaveSpawnQueue Queue => queue;                     // Para la UI: Queue.Remaining, Queue.Alive
 
     void Awake()
@@ -61,14 +62,20 @@ public class WaveManager : MonoBehaviour
 
     void Start()
     {
-        // Aviso una sola vez por punto mal colocado, en vez de en cada intento de spawn
+        // Si el mapa aún se está cargando (bloqueado), se comprueba al cambiar los spawns
+        if (bloqueos == 0) AvisarSpawnsFueraDelNavMesh();
+
+        StartCoroutine(WaveLoop());
+    }
+
+    // Aviso una sola vez por punto mal colocado, en vez de en cada intento de spawn
+    void AvisarSpawnsFueraDelNavMesh()
+    {
         foreach (Transform point in spawnPoints)
         {
             if (point != null && SnapToNavMesh(point.position) == null)
                 Debug.LogWarning($"{point.name} no está sobre el NavMesh: no aparecerán enemigos ahí");
         }
-
-        StartCoroutine(WaveLoop());
     }
 
     void OnDestroy()
@@ -85,8 +92,9 @@ public class WaveManager : MonoBehaviour
     IEnumerator WaveLoop()
     {
         yield return new WaitForSeconds(config.timeBeforeFirstWave);
+        yield return new WaitUntil(() => bloqueos == 0); // Por ejemplo, mientras se carga el primer mapa
 
-        int waveNumber = 1;
+        int waveNumber = PrimeraOleada;
         while (true)
         {
             BeginWave(waveNumber);
@@ -95,9 +103,29 @@ public class WaveManager : MonoBehaviour
             Debug.Log($"Oleada {waveNumber} completada");
             OnWaveCompleted?.Invoke(waveNumber);
 
+            // Si alguien ha pedido esperar (por ejemplo, el selector de mapas), no sigue hasta que lo libere
+            yield return new WaitUntil(() => bloqueos == 0);
+
             yield return new WaitForSeconds(config.timeBetweenWaves);
             waveNumber++;
         }
+    }
+
+    // ---------- Para el selector de mapas ----------
+
+    private int bloqueos; // Cuántos sistemas están pidiendo que no empiece la siguiente oleada
+
+    // Mientras haya algún bloqueo, la siguiente oleada no empieza (se llama dentro de OnWaveCompleted)
+    public void BloquearSiguienteOleada() => bloqueos++;
+    public void DesbloquearSiguienteOleada() => bloqueos = Mathf.Max(0, bloqueos - 1);
+
+    // Cambia los puntos donde aparecen los enemigos (al cambiar de mapa)
+    public void CambiarPuntosDeSpawn(Transform[] puntos)
+    {
+        if (puntos == null || puntos.Length == 0) return;
+
+        spawnPoints = puntos;
+        AvisarSpawnsFueraDelNavMesh();
     }
 
     // Prepara la oleada: calcula su total y crea la cola
@@ -105,23 +133,36 @@ public class WaveManager : MonoBehaviour
     {
         currentWave = waveNumber;
         int total = config.GetTotalEnemies(waveNumber);
-        queue = new WaveSpawnQueue(total, config.maxAlive);
+        queue = new WaveSpawnQueue(total, config.GetMaxAlive(waveNumber));
         aliveEnemies.Clear();
 
         Debug.Log($"Oleada {waveNumber}: {total} enemigos, máx {queue.MaxAlive} a la vez");
         OnWaveStarted?.Invoke(waveNumber);
     }
 
-    // Una oleada completa: va sacando enemigos mientras haya hueco, hasta que no quede ninguno
+    // Una oleada completa: va sacando tandas hasta que no quede ninguno en cola ni vivo
     IEnumerator RunWave()
     {
         while (!queue.IsComplete)
         {
+            float siguienteTanda = Time.time + config.timeBetweenBatches;
             PurgeDestroyedEnemies();
 
-            if (queue.CanSpawn) TrySpawnEnemy();
+            // La tanda: los que faltan ahora mismo para llegar al máximo de vivos. Los que mueran mientras sale, en la siguiente
+            int tanda = Mathf.Min(queue.MaxAlive - queue.Alive, queue.Remaining);
+            while (tanda > 0)
+            {
+                if (TrySpawnEnemy()) tanda--; // Si ningún punto sirve, se reintenta en el siguiente tick
+                yield return new WaitForSeconds(config.spawnInterval);
+                PurgeDestroyedEnemies();
+            }
 
-            yield return new WaitForSeconds(config.spawnInterval);
+            // Hasta la siguiente tanda, o hasta que muera el último
+            while (!queue.IsComplete && Time.time < siguienteTanda)
+            {
+                yield return null;
+                PurgeDestroyedEnemies();
+            }
         }
     }
 

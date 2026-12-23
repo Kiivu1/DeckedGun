@@ -10,6 +10,8 @@ public class RecompensaOleada : MonoBehaviour
 {
     [SerializeField, Min(0)] private int monedasPorOleada = 10;
 
+    [SerializeField, Min(0)] private int extraPorMapa = 5; // Monedas de más por oleada por cada mapa superado
+
     [Header("Anuncio")]
     [SerializeField] private float duracionAnuncio = 2.5f; // Segundos que se ve el texto (incluido el fundido)
     [SerializeField] private float fundido = 0.4f;         // Segundos que tarda en aparecer y en desaparecer
@@ -45,16 +47,17 @@ public class RecompensaOleada : MonoBehaviour
 
     void DarRecompensa(int numeroOleada)
     {
-        monedero.Anadir(monedasPorOleada);
+        int monedas = monedasPorOleada + extraPorMapa * (ProgresoMapas.NivelDe(gameObject) - 1);
+        monedero.Anadir(monedas);
 
         if (anuncioActual != null) StopCoroutine(anuncioActual);
-        anuncioActual = StartCoroutine(MostrarAnuncio());
+        anuncioActual = StartCoroutine(MostrarAnuncio(monedas));
     }
 
     // Aparece, se queda un momento y desaparece
-    IEnumerator MostrarAnuncio()
+    IEnumerator MostrarAnuncio(int monedas)
     {
-        textoAnuncio.text = $"¡Has pasado de ronda!\n<size=60%><color=#FFD54A>+{monedasPorOleada}</color></size>";
+        textoAnuncio.text = $"¡Has pasado de ronda!\n<size=60%><color=#FFD54A>+{monedas}</color></size>";
         textoAnuncio.gameObject.SetActive(true);
 
         for (float t = 0f; t < duracionAnuncio; t += Time.unscaledDeltaTime)

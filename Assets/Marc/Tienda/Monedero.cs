@@ -13,8 +13,12 @@ public class Monedero : MonoBehaviour
     [Min(1)] public int puntosPorPago = 20;  // Puntos que hay que juntar para cobrar
     [Min(0)] public int monedasPorPago = 5;  // Monedas que se cobran cada vez
 
+    [Min(0)] public int extraPorMapa = 1;    // Monedas de más en cada pago por cada mapa superado
+
     public int Monedas { get; private set; }
     public int Puntos { get; private set; } // Puntos acumulados hacia el siguiente pago (de 0 a puntosPorPago - 1)
+
+    public int MultiplicadorPuntos { get; set; } = 1; // Lo sube a 2 el buff de doble de monedas (BuffsJugador)
 
     // Se lanza cada vez que cambia la cantidad de monedas (para actualizar la UI)
     public event Action<int> AlCambiarMonedas;
@@ -22,6 +26,14 @@ public class Monedero : MonoBehaviour
     void Awake()
     {
         Monedas = monedasIniciales;
+    }
+
+    // Al continuar una partida guardada (GestorPartida)
+    public void Restaurar(int monedas, int puntos)
+    {
+        Monedas = Mathf.Max(0, monedas);
+        Puntos = Mathf.Max(0, puntos);
+        AlCambiarMonedas?.Invoke(Monedas);
     }
 
     // Intenta gastar monedas. Devuelve false si no hay suficientes
@@ -49,13 +61,13 @@ public class Monedero : MonoBehaviour
     {
         if (cantidad <= 0) return;
 
-        Puntos += cantidad;
+        Puntos += cantidad * MultiplicadorPuntos;
 
         int pagos = Puntos / puntosPorPago;
         if (pagos > 0)
         {
             Puntos -= pagos * puntosPorPago; // Los puntos que sobran se quedan para el siguiente pago
-            Anadir(pagos * monedasPorPago);
+            Anadir(pagos * (monedasPorPago + extraPorMapa * (ProgresoMapas.NivelDe(gameObject) - 1)));
         }
     }
 }

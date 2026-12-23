@@ -10,6 +10,7 @@ public class EnemyHitbox : MonoBehaviour
 
     private Material hitMaterial;
     private Color baseColor;
+    private string colorProperty;
     private EnemyHealth health;
     private Coroutine flashCoroutine;
 
@@ -27,7 +28,14 @@ public class EnemyHitbox : MonoBehaviour
         if (rend != null && rend.sharedMaterial != null)
         {
             hitMaterial = rend.material;
-            baseColor = hitMaterial.color;
+            // Los shaders nuevos no usan _Color: se busca la propiedad que tenga este material
+            colorProperty = hitMaterial.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
+            if (hitMaterial.HasProperty(colorProperty)) baseColor = hitMaterial.GetColor(colorProperty);
+            else
+            {
+                Destroy(hitMaterial);
+                hitMaterial = null;
+            }
         }
     }
 
@@ -52,7 +60,7 @@ public class EnemyHitbox : MonoBehaviour
 
         // Restore the original color.
         if (hitMaterial != null)
-            hitMaterial.color = baseColor;
+            hitMaterial.SetColor(colorProperty, baseColor);
     }
 
     void OnDestroy()
@@ -115,13 +123,13 @@ public class EnemyHitbox : MonoBehaviour
     private IEnumerator FlashRoutine()
     {
         // Change the enemy color.
-        hitMaterial.color = hitColor;
+        hitMaterial.SetColor(colorProperty, hitColor);
 
         // Wait for the flash duration.
         yield return new WaitForSeconds(flashTime);
 
         // Restore the original color.
-        hitMaterial.color = baseColor;
+        hitMaterial.SetColor(colorProperty, baseColor);
 
         flashCoroutine = null;
     }

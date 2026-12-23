@@ -304,8 +304,8 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 4
-  m_Acceleration: 20
+  m_Speed: 5
+  m_Acceleration: 25
   avoidancePriority: 50
   m_AngularSpeed: 300
   m_StoppingDistance: 2
@@ -340,7 +340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3e419c2b8344d5c8c64847631c63045, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 3
+  maxHealth: 1
   hurtSound: {fileID: 0}
   deathSound: {fileID: 0}
 --- !u!114 &5100000000000000009
@@ -355,10 +355,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13cbf4174faa403aabae9756bd4efa56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
-  damage: 5
+  damage: 2.1
   attackRange: 2.5
-  attackCooldown: 0.8
-  maxFirstAttackDelay: 0.5
+  attackCooldown: 2
+  maxFirstAttackDelay: 1.5
   attackSound: {fileID: 0}
   wasInRange: 0
 --- !u!114 &5300000000000000011
